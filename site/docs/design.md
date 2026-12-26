@@ -70,6 +70,7 @@ Where two things are compared (arranging, combining), stone sits left, sand righ
 - A faded part comes back when the pointer reaches it. The margin beside the note, up to 180 px from each window edge, brings back its rail.
 - It fades again when the pointer returns to the note, or when writing goes on.
 - ⌘\ again ends focus.
+- When Mandala closes in focus, it opens in focus. This computer keeps that choice, as it keeps the rails and zoom.
 
 ## Over the page
 

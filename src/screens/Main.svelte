@@ -18,6 +18,7 @@
   import MandalaView from '../components/MandalaView.svelte';
   import { turn } from '../lib/timer.svelte';
   import { panes, togglePane } from '../lib/panes.svelte';
+  import { loadFocus, saveFocus } from '../lib/focus';
   import { api, isTauri, onEvent } from '../lib/api';
   import { hold, holdFill } from '../lib/hold';
   import SandFall from '../components/SandFall.svelte';
@@ -294,7 +295,8 @@
   // Focus (⌘\): everything but the note fades. A faded part wakes when the
   // pointer comes to it, and sleeps again once writing goes on. The layout
   // stays as it was, so a part is found where it always is.
-  let focus = $state(false);
+  // Kept for this computer, so Mandala opens in focus when it was left in focus.
+  let focus = $state(loadFocus());
   let awake = $state<string[]>([]);
   const faded = (part: string) => focus && !awake.includes(part);
   function wake(part: string) {
@@ -563,6 +565,7 @@
     focus: () => {
       awake = [];
       focus = !focus;
+      saveFocus(focus);
     },
     stone: () => togglePane('stone'),
     sand: () => togglePane('sand'),
