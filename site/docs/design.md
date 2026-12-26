@@ -87,7 +87,7 @@ Sheets and cards lie over the page on a dimmed, blurred ground. The page stays a
 - **The table picker** (`TablePicker.svelte`): a 6 by 6 grid under the table button. Its top row, in stone, is the header; the rows below, in sand, are the table's rows. It opens in front of the rails and drawers, and moves to stay inside the window (`lib/popover.ts`).
 - **Search** (⌘P) finds notes, and notes let go of in the last day, which it can restore. Each hit has a small tag beside its title: Stone, or Sand with its lifespan icon (`lib/place.ts`); a note outside the mandala has none.
 - **The lifespan card** (`LifePicker.svelte`): the five lifespans, with none chosen.
-  - It opens for a new note (⌘N, or New note on an empty page) and for a stone note dropped on the sand rail.
+  - It opens for a new note (⌘N, or New note on an empty page), and for a stone note returned to sand: dropped on the sand rail, or by Return to sand in the menu (⌘↵).
   - A held press (or Enter held on the focused one) chooses. For a new note, the number keys 1 to 5 choose too, and each lifespan shows its number. Esc or a click outside cancels.
 - **The mandala view** (⌘M): stone as a lotus, sand drifting outward, links between notes.
   - Dust past the rim is what was let go today. A touch opens a card with its title, when it left, and its text.

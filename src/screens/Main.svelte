@@ -282,7 +282,8 @@
   }
 
   // The lifespan card: for new sand (⌘N, or New note on an empty page), or for
-  // a stone note dropped on the sand rail. Nothing is chosen for the person.
+  // stone returned to sand (dropped on the sand rail, or Return to sand in the
+  // menu, ⌘↵). Nothing is chosen for the person.
   let choosing = $state<{ kind: 'new' } | { kind: 'return'; rel: string } | null>(null);
   function chose(life: Life) {
     const c = choosing;

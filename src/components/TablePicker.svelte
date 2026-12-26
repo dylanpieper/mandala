@@ -1,12 +1,13 @@
 <script lang="ts">
   // The table button's card: a small grid, as in a word processor. Hover to
   // choose the size (columns by rows below the header), click to put an empty
-  // table at the caret. Esc or a click outside closes it. The card opens in
-  // the window's top layer (a popover), so no rail or drawer covers it, and
-  // it stays inside the window (`lib/popover.ts`).
+  // table at the caret. Esc, a click outside, a ⌘ key or a scroll closes it.
+  // The card opens in the window's top layer (a popover), so no rail or
+  // drawer covers it, and it stays inside the window (`lib/popover.ts`).
   import { onMount } from 'svelte';
   import { fly } from 'svelte/transition';
   import { placeBelow } from '../lib/popover';
+  import { modHeld } from '../lib/keys';
 
   let { anchor, onPick, onClose }: { anchor: HTMLElement; onPick: (cols: number, rows: number) => void; onClose: () => void } = $props();
 
@@ -21,20 +22,26 @@
   }
 
   onMount(() => {
-    card.showPopover();
+    // An older WebKit has no popover: the card still opens, fixed, only not in the top layer.
+    card.showPopover?.();
     place();
     // Wait a frame, so the click that opened the card does not close it. A
     // press on the table button is left to the button, which closes the card.
     const away = (e: PointerEvent) => !card.contains(e.target as Node) && !anchor.contains(e.target as Node) && onClose();
     const id = requestAnimationFrame(() => window.addEventListener('pointerdown', away));
+    // The card is fixed, so a scroll would leave it behind its button: it closes instead.
+    const scrolled = () => onClose();
+    window.addEventListener('scroll', scrolled, { capture: true, passive: true });
     return () => {
       cancelAnimationFrame(id);
       window.removeEventListener('pointerdown', away);
+      window.removeEventListener('scroll', scrolled, { capture: true });
     };
   });
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && onClose()} onresize={place} />
+<!-- A ⌘ key opens a sheet or moves a rail: the card makes way, so it never covers one. -->
+<svelte:window onkeydown={(e) => (e.key === 'Escape' || (modHeld(e) && !['Meta', 'Control'].includes(e.key))) && onClose()} onresize={place} />
 
 <div class="card" bind:this={card} popover="manual" role="dialog" aria-label="Insert a table" style:left="{at.left}px" style:top="{at.top}px" transition:fly={{ y: -6, duration: 180 }}>
   <div class="grid" role="grid" aria-label="Table size">
