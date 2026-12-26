@@ -143,9 +143,10 @@ It is `@codemirror/autocomplete` (6.20.4) with this one source only, so markdown
 
 As in other markdown editors: ⌘B bold, ⌘I italic, ⌘U underline, ⌘E code, ⌘⇧X strikethrough, ⌘K a `[[link]]`.
 
-- Markdown has no underline, so ⌘U writes the HTML tag `<u>text</u>`, which Obsidian also shows. Only this bare lowercase tag on one line is drawn underlined (`underline.ts`); in code it stays text.
-
 - Each key wraps the selection. It unwraps the selection when its marks sit just outside or just inside it.
+- Markdown has no underline, so ⌘U writes the HTML tag `<u>text</u>`, which Obsidian also shows.
+  - Only this bare lowercase tag on one line is drawn underlined (`underline.ts`). In code it stays text.
+  - Over several lines, ⌘U wraps each line on its own.
 - With no selection, the marks go in at the caret, with the caret between them. The same key again takes empty marks away.
 - Italic is told from bold by the run of `*`: one or three is italic.
   - ⌘I on a bold word makes it bold italic.

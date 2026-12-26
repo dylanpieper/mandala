@@ -55,4 +55,11 @@ describe('toggleMark', () => {
     expect(run('a <u>|</u> here', '<u>', '</u>')).toBe('a | here');
     expect(run('a <u>word|</u> here', '<u>', '</u>')).toBe('a <u>word</u>| here');
   });
+
+  it('wraps each line on its own, since a <u> span never crosses a line', () => {
+    expect(run('[a\nb]', '<u>', '</u>')).toBe('<u>[a</u>\n<u>b]</u>');
+    expect(run('[a\n\nb]', '<u>', '</u>')).toBe('<u>[a</u>\n\n<u>b]</u>');
+    expect(run('<u>[a</u>\n<u>b]</u>', '<u>', '</u>')).toBe('[a\nb]');
+    expect(run('[<u>a</u>\n<u>b</u>]', '<u>', '</u>')).toBe('[a\nb]');
+  });
 });

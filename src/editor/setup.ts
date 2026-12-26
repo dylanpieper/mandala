@@ -59,7 +59,7 @@ export function createEditor(
       },
       { key: 'Backspace', run: (v) => (v.state.selection.main.empty && v.state.selection.main.head === 0 ? (options.onExitTop(), true) : false) },
     ]),
-    // Formatting first. ⌘[ and ⌘] are the rails, ⌘I italic and ⌘/ source view, so their defaults (indent, select syntax, comment) are left out; Tab indents.
+    // Formatting first. ⌘[ and ⌘] are the rails, ⌘I italic and ⌘/ source view, so their defaults (indent, select syntax, comment) are left out; Tab indents. ⌘U underline wins over the default undo-selection.
     keymap.of(formatKeys),
     // On a list item, Tab and Shift+Tab move it a level; elsewhere they indent as before.
     keymap.of(listKeys),

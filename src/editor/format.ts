@@ -27,6 +27,7 @@ function holds(n: number, mark: string): boolean {
 export function toggleMark(text: string, from: number, to: number, mark: string, close = mark): { text: string; from: number; to: number } {
   const m = mark.length;
   const c = close.length;
+  if (close !== mark && text.slice(from, to).includes('\n')) return toggleLines(text, from, to, mark, close);
   const ch = mark[0];
   const repeat = close === mark && mark === ch.repeat(m);
   // Marks just outside the selection.
@@ -46,6 +47,24 @@ export function toggleMark(text: string, from: number, to: number, mark: string,
     return { text: text.slice(0, from) + inner.slice(m, -c) + text.slice(to), from, to: to - m - c };
   }
   return { text: text.slice(0, from) + mark + inner + close + text.slice(to), from: from + m, to: to + m };
+}
+
+/**
+ * A tag pair over several lines, as `<u>`, which is drawn only on one line:
+ * each line is wrapped on its own, or unwrapped when every line is wrapped.
+ * Tags just outside the selection count as its own.
+ */
+function toggleLines(text: string, from: number, to: number, mark: string, close: string): { text: string; from: number; to: number } {
+  const m = mark.length;
+  const c = close.length;
+  const outside = text.slice(from - m, from) === mark && text.slice(to, to + c) === close;
+  const a = outside ? from - m : from;
+  const b = outside ? to + c : to;
+  const lines = text.slice(a, b).split('\n');
+  const wrapped = lines.every((l) => !l || (l.length >= m + c && l.startsWith(mark) && l.endsWith(close)));
+  const out = lines.map((l) => (!l ? l : wrapped ? l.slice(m, -c) : mark + l + close)).join('\n');
+  const t = text.slice(0, a) + out + text.slice(b);
+  return wrapped ? { text: t, from: a, to: a + out.length } : { text: t, from: a + m, to: a + out.length - c };
 }
 
 function toggle(mark: string, close = mark) {
