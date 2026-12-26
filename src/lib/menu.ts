@@ -50,9 +50,18 @@ export const MENU: { group: string; items: MenuItem[] }[] = [
   },
 ];
 
-/** Actions that need an open note; sand only for Set in stone. */
-export function menuEnabled(action: MenuAction, note: { open: boolean; sand: boolean }): boolean {
-  if (action === 'keep') return note.sand;
+/** The open note, as the menu needs it: is there one, and is it sand or stone. */
+export type MenuNote = { open: boolean; sand: boolean; stone: boolean };
+
+/** The item as shown for the open note: stone returns to sand, held in sand. */
+export function menuItem(item: MenuItem, note: MenuNote): MenuItem {
+  if (item.action === 'keep' && note.stone) return { ...item, label: 'Return to sand', hold: 'sand' };
+  return item;
+}
+
+/** Actions that need an open note; Set in stone needs sand, Return to sand needs stone. */
+export function menuEnabled(action: MenuAction, note: MenuNote): boolean {
+  if (action === 'keep') return note.sand || note.stone;
   if (['find', 'draw', 'source', 'letGo', 'bold', 'italic', 'link', 'code', 'strike'].includes(action)) return note.open;
   return true;
 }

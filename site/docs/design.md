@@ -26,8 +26,9 @@ Where two things are compared (arranging, combining), stone sits left, sand righ
   - Only a new folder ends the visit. If it does not open, the choose screen offers the way back.
 - At the right: Mandala (⌘M), Search (⌘P), the two pane toggles (stone ⌘[, sand ⌘]), and last the menu (☰).
   - The menu lists every shortcut as an item to click, in three groups: Note, Format and Window (`lib/menu.ts`, `Menu.svelte`).
-  - An item runs the same action as its keys. An item that needs an open note, or sand, is faint until there is one.
+  - An item runs the same action as its keys. An item that needs an open note is faint until there is one.
   - Items that make, keep, let go or leave are held, not clicked, each in its color: New note in sand, Set in stone in stone, Let go and Change vault in vermilion.
+  - For a stone note, Set in stone becomes Return to sand, held in sand. It opens the lifespan card, as ⌘↵ does.
   - ↑ and ↓ move between items. Esc or a click outside closes it.
 - In a narrow window it gives way in steps.
   - Below 1100 px the shortcut labels hide; the menu still lists them.

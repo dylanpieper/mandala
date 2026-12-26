@@ -7,7 +7,7 @@
   import Glyph from './Glyph.svelte';
   import Icon from './Icon.svelte';
   import Menu from './Menu.svelte';
-  import type { MenuAction } from '../lib/menu';
+  import type { MenuAction, MenuNote } from '../lib/menu';
   import { fly } from 'svelte/transition';
   import { isMac, key } from '../lib/keys';
   import { revealFolder } from '../lib/api';
@@ -22,7 +22,7 @@
     onToggleMandala,
     onSearch,
     run,
-    enabled,
+    note,
   }: {
     vaultName: string;
     vaultRoot: string;
@@ -32,7 +32,7 @@
     onToggleMandala: () => void;
     onSearch: () => void;
     run: (action: MenuAction) => void;
-    enabled: (action: MenuAction) => boolean;
+    note: MenuNote;
   } = $props();
 
   // The vault's name opens a small menu: show its folder in Finder (or File
@@ -84,7 +84,7 @@
       <button class="pane" aria-label="Show stone ({key('[')})" aria-pressed={panes.stone} title="Stone {key('[')}" onclick={() => togglePane('stone')}><Icon name="pane-left" on={panes.stone} /></button>
       <button class="pane" aria-label="Show sand ({key(']')})" aria-pressed={panes.sand} title="Sand {key(']')}" onclick={() => togglePane('sand')}><Icon name="pane-right" on={panes.sand} /></button>
     </div>
-    <Menu {run} {enabled} />
+    <Menu {run} {note} />
   </div>
 </header>
 
