@@ -8,6 +8,7 @@ import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate
 import { openLink } from '../lib/api';
 import { sortTaskRun } from './tasks';
 import { PICTURE, PictureWidget, refreshPictures, versionOf } from './pictures';
+import { underlines } from './underline';
 
 const hide = Decoration.replace({});
 
@@ -85,6 +86,16 @@ function build(view: EditorView): DecorationSet {
         if (bar >= 0) decos.push(hide.range(start + open, start + open + bar + 1));
         decos.push(hide.range(end - 2, end));
       }
+    }
+
+    // <u>underline</u>: the text underlined, its tags shown only on the caret.
+    // Only where markdown reads it as a tag, so never in code.
+    for (const u of underlines(text)) {
+      const start = from + u.from;
+      const end = from + u.to;
+      if (syntaxTree(state).resolve(start, 1).name !== 'HTMLTag') continue;
+      decos.push(Decoration.mark({ class: 'cm-underline' }).range(start + 3, end - 4));
+      if (!spanActive(start, end)) decos.push(hide.range(start, start + 3), hide.range(end - 4, end));
     }
 
     const inWiki = (a: number, b: number) => wikiRanges.some(([s, e]) => a < e && b > s);

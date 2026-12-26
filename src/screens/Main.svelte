@@ -557,6 +557,7 @@
     link: () => editor?.format('link'),
     code: () => editor?.format('code'),
     strike: () => editor?.format('strike'),
+    underline: () => editor?.format('underline'),
     mandala: toggleMandala,
     source: () => editor?.toggleSource(),
     focus: () => {
@@ -617,7 +618,7 @@
       toggleMandala();
       return;
     }
-    // ⌘B, ⌘I, ⌘K, ⌘E and ⌘⇧X are the editor's formatting keys (`editor/format.ts`).
+    // ⌘B, ⌘I, ⌘U, ⌘K, ⌘E and ⌘⇧X are the editor's formatting keys (`editor/format.ts`).
     const action: MenuAction | null =
       e.key === '[' ? 'stone'
       : e.key === ']' ? 'sand'

@@ -2,7 +2,7 @@
 // The window runs the same action for the item and for its keys (`Main.svelte`).
 import { key } from './keys';
 
-export type MenuAction = 'new' | 'search' | 'find' | 'draw' | 'keep' | 'letGo' | 'bold' | 'italic' | 'link' | 'code' | 'strike' | 'mandala' | 'source' | 'focus' | 'stone' | 'sand' | 'hourglass' | 'zoomIn' | 'zoomOut' | 'vault';
+export type MenuAction = 'new' | 'search' | 'find' | 'draw' | 'keep' | 'letGo' | 'bold' | 'italic' | 'underline' | 'link' | 'code' | 'strike' | 'mandala' | 'source' | 'focus' | 'stone' | 'sand' | 'hourglass' | 'zoomIn' | 'zoomOut' | 'vault';
 
 export interface MenuItem {
   action: MenuAction;
@@ -29,6 +29,7 @@ export const MENU: { group: string; items: MenuItem[] }[] = [
     items: [
       { action: 'bold', label: 'Bold', keys: key('B') },
       { action: 'italic', label: 'Italic', keys: key('I') },
+      { action: 'underline', label: 'Underline', keys: key('U') },
       { action: 'link', label: 'Link', keys: key('K') },
       { action: 'code', label: 'Code', keys: key('E') },
       { action: 'strike', label: 'Strikethrough', keys: key('X', false, true) },
@@ -62,6 +63,6 @@ export function menuItem(item: MenuItem, note: MenuNote): MenuItem {
 /** Actions that need an open note; Set in stone needs sand, Return to sand needs stone. */
 export function menuEnabled(action: MenuAction, note: MenuNote): boolean {
   if (action === 'keep') return note.sand || note.stone;
-  if (['find', 'draw', 'source', 'letGo', 'bold', 'italic', 'link', 'code', 'strike'].includes(action)) return note.open;
+  if (['find', 'draw', 'source', 'letGo', 'bold', 'italic', 'underline', 'link', 'code', 'strike'].includes(action)) return note.open;
   return true;
 }

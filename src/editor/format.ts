@@ -1,7 +1,7 @@
 // Formatting keys, as in other markdown editors: ⌘B bold, ⌘I italic, ⌘E
-// code, ⌘⇧X strikethrough, ⌘K a [[link]]. Each wraps the selection, or
-// unwraps it if it is wrapped already; with no selection it puts the marks at
-// the caret and the caret between them.
+// code, ⌘⇧X strikethrough, ⌘U underline (`<u>`), ⌘K a [[link]]. Each wraps
+// the selection, or unwraps it if it is wrapped already; with no selection it
+// puts the marks at the caret and the caret between them.
 import { startCompletion } from '@codemirror/autocomplete';
 import { syntaxTree } from '@codemirror/language';
 import type { EditorView, KeyBinding } from '@codemirror/view';
@@ -20,37 +20,41 @@ function holds(n: number, mark: string): boolean {
   return n >= mark.length;
 }
 
-/** The text with `mark` toggled around `from`…`to`, and where the selection is after. */
-export function toggleMark(text: string, from: number, to: number, mark: string): { text: string; from: number; to: number } {
+/**
+ * The text with `mark` toggled around `from`…`to`, and where the selection is
+ * after. `close` is the closing mark when it differs, as `</u>` for `<u>`.
+ */
+export function toggleMark(text: string, from: number, to: number, mark: string, close = mark): { text: string; from: number; to: number } {
   const m = mark.length;
+  const c = close.length;
   const ch = mark[0];
-  const repeat = mark === ch.repeat(m);
+  const repeat = close === mark && mark === ch.repeat(m);
   // Marks just outside the selection.
-  const outside = repeat ? holds(run(text, from, ch, true), mark) && holds(run(text, to, ch, false), mark) : text.slice(from - m, from) === mark && text.slice(to, to + m) === mark;
+  const outside = repeat ? holds(run(text, from, ch, true), mark) && holds(run(text, to, ch, false), mark) : text.slice(from - m, from) === mark && text.slice(to, to + c) === close;
   if (outside && from - m >= 0) {
-    return { text: text.slice(0, from - m) + text.slice(from, to) + text.slice(to + m), from: from - m, to: to - m };
+    return { text: text.slice(0, from - m) + text.slice(from, to) + text.slice(to + c), from: from - m, to: to - m };
   }
   // The caret at the end of marked text, its closing marks just after it:
   // pressed again, the key ends the formatting by hopping past them.
   const opens = text.lastIndexOf(mark, from - 1);
-  if (from === to && opens >= 0 && opens + m < from && text.slice(from, from + m) === mark && (!repeat || holds(run(text, from, ch, false), mark))) {
-    return { text, from: from + m, to: from + m };
+  if (from === to && opens >= 0 && opens + m < from && text.slice(from, from + c) === close && (!repeat || holds(run(text, from, ch, false), mark))) {
+    return { text, from: from + c, to: from + c };
   }
   // Marks just inside it.
   const inner = text.slice(from, to);
-  if (inner.length >= 2 * m && inner.startsWith(mark) && inner.endsWith(mark) && (!repeat || (holds(run(inner, 0, ch, false), mark) && holds(run(inner, inner.length, ch, true), mark)))) {
-    return { text: text.slice(0, from) + inner.slice(m, -m) + text.slice(to), from, to: to - 2 * m };
+  if (inner.length >= m + c && inner.startsWith(mark) && inner.endsWith(close) && (!repeat || (holds(run(inner, 0, ch, false), mark) && holds(run(inner, inner.length, ch, true), mark)))) {
+    return { text: text.slice(0, from) + inner.slice(m, -c) + text.slice(to), from, to: to - m - c };
   }
-  return { text: text.slice(0, from) + mark + inner + mark + text.slice(to), from: from + m, to: to + m };
+  return { text: text.slice(0, from) + mark + inner + close + text.slice(to), from: from + m, to: to + m };
 }
 
-function toggle(mark: string) {
+function toggle(mark: string, close = mark) {
   return (view: EditorView) => {
     const { from, to } = view.state.selection.main;
     // Only the lines around the selection are looked at and changed.
     const a = view.state.doc.lineAt(from).from;
     const b = view.state.doc.lineAt(to).to;
-    const r = toggleMark(view.state.sliceDoc(a, b), from - a, to - a, mark);
+    const r = toggleMark(view.state.sliceDoc(a, b), from - a, to - a, mark, close);
     view.dispatch({ changes: { from: a, to: b, insert: r.text }, selection: { anchor: a + r.from, head: a + r.to }, userEvent: 'input.format' });
     return true;
   };
@@ -95,7 +99,7 @@ function stepOver(forward: boolean) {
 }
 
 /** The formatting commands by name, for the menu (`lib/menu.ts`). */
-export const formats = { bold: toggle('**'), italic: toggle('*'), code: toggle('`'), strike: toggle('~~'), link };
+export const formats = { bold: toggle('**'), italic: toggle('*'), code: toggle('`'), strike: toggle('~~'), underline: toggle('<u>', '</u>'), link };
 export type Format = keyof typeof formats;
 
 export const formatKeys: KeyBinding[] = [
@@ -105,5 +109,6 @@ export const formatKeys: KeyBinding[] = [
   { key: 'Mod-i', run: formats.italic, preventDefault: true },
   { key: 'Mod-e', run: formats.code, preventDefault: true },
   { key: 'Mod-Shift-x', run: formats.strike, preventDefault: true },
+  { key: 'Mod-u', run: formats.underline, preventDefault: true },
   { key: 'Mod-k', run: formats.link, preventDefault: true },
 ];

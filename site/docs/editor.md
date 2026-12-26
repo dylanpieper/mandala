@@ -11,13 +11,14 @@ CodeMirror 6 with markdown, made to read like Obsidian's live preview.
 
 Markdown is drawn as it reads. Its syntax shows only while the editor has focus:
 
-- The marks of bold, italic, strikethrough and inline code show only for the span the caret is in or touching, as in Obsidian.
+- The marks of bold, italic, strikethrough, underline and inline code show only for the span the caret is in or touching, as in Obsidian.
 - All other syntax shows on the lines that hold the caret or a selection.
 
 | Markdown | Drawn as | Syntax hidden off the caret's line |
 |---|---|---|
 | `# Heading` (1–6) | larger serif line (`.cm-h1`…) | `# ` |
 | `*em*`, `**strong**`, `~~strike~~` | italic, semibold, struck | the marks |
+| `<u>underline</u>` | underlined | `<u>`, `</u>` |
 | `` `code` `` | mono on a raised ground | the backticks |
 | `[text](url)`, bare `https://…`, `www.…` | sand, dotted underline | `[`, `](url)` |
 | `[[Note]]`, `[[Note\|alias]]`, `![[embed]]` | sand, dotted underline | `[[`, `]]`, and `Note\|` before an alias |
@@ -140,7 +141,9 @@ It is `@codemirror/autocomplete` (6.20.4) with this one source only, so markdown
 
 ## Formatting keys (`format.ts`)
 
-As in other markdown editors: ⌘B bold, ⌘I italic, ⌘E code, ⌘⇧X strikethrough, ⌘K a `[[link]]`.
+As in other markdown editors: ⌘B bold, ⌘I italic, ⌘U underline, ⌘E code, ⌘⇧X strikethrough, ⌘K a `[[link]]`.
+
+- Markdown has no underline, so ⌘U writes the HTML tag `<u>text</u>`, which Obsidian also shows. Only this bare lowercase tag on one line is drawn underlined (`underline.ts`); in code it stays text.
 
 - Each key wraps the selection. It unwraps the selection when its marks sit just outside or just inside it.
 - With no selection, the marks go in at the caret, with the caret between them. The same key again takes empty marks away.
