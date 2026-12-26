@@ -1,20 +1,31 @@
 <script lang="ts">
   // The table button's card: a small grid, as in a word processor. Hover to
   // choose the size (columns by rows below the header), click to put an empty
-  // table at the caret. Esc or a click outside closes it.
+  // table at the caret. Esc or a click outside closes it. The card opens in
+  // the window's top layer (a popover), so no rail or drawer covers it, and
+  // it stays inside the window (`lib/popover.ts`).
   import { onMount } from 'svelte';
   import { fly } from 'svelte/transition';
+  import { placeBelow } from '../lib/popover';
 
-  let { onPick, onClose }: { onPick: (cols: number, rows: number) => void; onClose: () => void } = $props();
+  let { anchor, onPick, onClose }: { anchor: HTMLElement; onPick: (cols: number, rows: number) => void; onClose: () => void } = $props();
 
   const MAX = 6;
   let cols = $state(2);
   let rows = $state(2);
   let card: HTMLDivElement;
+  let at = $state({ left: 0, top: 0 });
+
+  function place() {
+    at = placeBelow(anchor.getBoundingClientRect(), card.getBoundingClientRect(), { width: innerWidth, height: innerHeight });
+  }
 
   onMount(() => {
-    // Wait a frame, so the click that opened the card does not close it.
-    const away = (e: PointerEvent) => !card.contains(e.target as Node) && onClose();
+    card.showPopover();
+    place();
+    // Wait a frame, so the click that opened the card does not close it. A
+    // press on the table button is left to the button, which closes the card.
+    const away = (e: PointerEvent) => !card.contains(e.target as Node) && !anchor.contains(e.target as Node) && onClose();
     const id = requestAnimationFrame(() => window.addEventListener('pointerdown', away));
     return () => {
       cancelAnimationFrame(id);
@@ -23,9 +34,9 @@
   });
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && onClose()} />
+<svelte:window onkeydown={(e) => e.key === 'Escape' && onClose()} onresize={place} />
 
-<div class="card" bind:this={card} role="dialog" aria-label="Insert a table" transition:fly={{ y: -6, duration: 180 }}>
+<div class="card" bind:this={card} popover="manual" role="dialog" aria-label="Insert a table" style:left="{at.left}px" style:top="{at.top}px" transition:fly={{ y: -6, duration: 180 }}>
   <div class="grid" role="grid" aria-label="Table size">
     {#each Array(MAX) as _, r}
       {#each Array(MAX) as _, c}
@@ -45,11 +56,13 @@
 </div>
 
 <style>
+  /* A popover: fixed in the top layer. Its own place, not the browser's centre. */
   .card {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    z-index: 5;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    overflow: visible;
+    color: inherit;
     display: flex;
     flex-direction: column;
     align-items: center;

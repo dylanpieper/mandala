@@ -84,7 +84,7 @@ Sheets and cards lie over the page on a dimmed, blurred ground. The page stays a
   - On a saved drawing, a held "Let go"; then Cancel and Done.
   - The tools wrap onto a second line in a narrow page, and the sheet shrinks to leave them room.
 - **The combine sheet** (`Combine.svelte`): the two notes, named with a stone and a sand dot; three ways to put them together (Woven, First, Last); and the combined page, each note's lines marked faintly in its dot's color. See `site/docs/combine.md`.
-- **The table picker** (`TablePicker.svelte`): a 6 by 6 grid under the table button. Its top row, in stone, is the header; the rows below, in sand, are the table's rows.
+- **The table picker** (`TablePicker.svelte`): a 6 by 6 grid under the table button. Its top row, in stone, is the header; the rows below, in sand, are the table's rows. It opens in front of the rails and drawers, and moves to stay inside the window (`lib/popover.ts`).
 - **Search** (⌘P) finds notes, and notes let go of in the last day, which it can restore. Each hit has a small tag beside its title: Stone, or Sand with its lifespan icon (`lib/place.ts`); a note outside the mandala has none.
 - **The lifespan card** (`LifePicker.svelte`): the five lifespans, with none chosen.
   - It opens for a new note (⌘N, or New note on an empty page) and for a stone note dropped on the sand rail.
