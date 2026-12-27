@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { freshTitle, sinceWhen, leavingSoon, timeLeft, timeShare } from './time';
+import { freshTitle, fullDate, shortDate, sinceWhen, leavingSoon, timeLeft, timeShare } from './time';
 
 const now = new Date('2026-10-31T12:00:00');
 const plus = (minutes: number) => new Date(now.getTime() + minutes * 60_000).toISOString();
@@ -53,5 +53,19 @@ describe('freshTitle', () => {
   it('is the local date, YYYY-MM-DD', () => {
     expect(freshTitle(new Date('2026-10-31T06:12:00'))).toBe('2026-10-31');
     expect(freshTitle(new Date('2026-03-05T23:59:00'))).toBe('2026-03-05');
+  });
+});
+
+describe('shortDate', () => {
+  it('is always the day as YYYY-MM-DD, today too', () => {
+    expect(shortDate(new Date('2026-10-31T08:05:00').toISOString())).toBe('2026-10-31');
+    expect(shortDate(new Date('2026-01-02T09:00:00').toISOString())).toBe('2026-01-02');
+    expect(shortDate(new Date('2025-03-14T23:59:00').toISOString())).toBe('2025-03-14');
+  });
+});
+
+describe('fullDate', () => {
+  it('is the whole day and time, for the hover', () => {
+    expect(fullDate(new Date('2025-03-14T09:05:00').toISOString())).toBe('2025-03-14 09:05');
   });
 });

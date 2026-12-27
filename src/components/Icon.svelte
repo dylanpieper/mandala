@@ -1,6 +1,6 @@
 <script lang="ts">
   // Stroke icons, drawn at 16 units. Add new ones here, never as emoji.
-  type Name = 'search' | 'stone' | 'wind' | 'bell' | 'plus' | 'back' | 'next' | 'check' | 'commit' | 'restore' | 'folder' | 'quarter' | 'half' | 'full' | 'mandala' | 'chevron' | 'collapse' | 'expand' | 'pane-left' | 'pane-right' | 'pause' | 'play' | 'both' | 'menu' | 'carve' | 'draw' | 'eraser' | 'stroke' | 'close' | 'text' | 'table' | 'pen' | 'brush' | 'marker' | 'pencil' | 'hourglass' | 'sand' | 'sun' | 'breath' | 'broom';
+  type Name = 'search' | 'stone' | 'wind' | 'bell' | 'plus' | 'back' | 'next' | 'check' | 'commit' | 'restore' | 'folder' | 'quarter' | 'half' | 'full' | 'mandala' | 'chevron' | 'calendar' | 'collapse' | 'expand' | 'pane-left' | 'pane-right' | 'pause' | 'play' | 'both' | 'menu' | 'carve' | 'draw' | 'eraser' | 'stroke' | 'close' | 'text' | 'table' | 'pen' | 'brush' | 'marker' | 'pencil' | 'hourglass' | 'sand' | 'sun' | 'breath' | 'broom';
   let { name, size = 16, on = false }: { name: Name; size?: number; on?: boolean } = $props();
 </script>
 
@@ -41,6 +41,8 @@
     <circle cx="8" cy="8" r="6.5" /><circle cx="8" cy="8" r="1.6" /><path d="M8 1.5C9.8 4 9.8 6.2 8 6.2S6.2 4 8 1.5ZM8 14.5C9.8 12 9.8 9.8 8 9.8S6.2 12 8 14.5ZM1.5 8C4 9.8 6.2 9.8 6.2 8S4 6.2 1.5 8ZM14.5 8C12 9.8 9.8 9.8 9.8 8S12 6.2 14.5 8Z" />
   {:else if name === 'chevron'}
     <path d="M4.5 6.5L8 10l3.5-3.5" />
+  {:else if name === 'calendar'}
+    <rect x="2.5" y="3.5" width="11" height="10" rx="1.5" /><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" />
   {:else if name === 'collapse'}
     <path d="M4.5 2.5L8 6l3.5-3.5M4.5 13.5L8 10l3.5 3.5" />
   {:else if name === 'expand'}

@@ -57,8 +57,22 @@ export function leavingSoon(dissolves: string | null, now: Date = new Date()): b
 }
 
 /** A title for new sand: the local date, "2026-10-31". The exact time is the
- * note's `written` in life.json; a second note that day becomes "2026-10-31 (1)". */
+ * note's `created` in life.json; a second note that day becomes "2026-10-31 (1)". */
 export function freshTitle(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** A note's day, as the stone rail shows it: "2026-10-01", the same for today and for years ago. */
+export function shortDate(iso: string): string {
+  const then = new Date(iso);
+  return `${then.getFullYear()}-${pad2(then.getMonth() + 1)}-${pad2(then.getDate())}`;
+}
+
+/** The day and the time, for the hover: "2026-10-01 09:05". */
+export function fullDate(iso: string): string {
+  const then = new Date(iso);
+  return `${shortDate(iso)} ${pad2(then.getHours())}:${pad2(then.getMinutes())}`;
 }

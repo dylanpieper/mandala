@@ -12,8 +12,8 @@ const m: Mandala = {
     { folder: 'Empty', notes: [] },
   ],
   grains: [
-    { rel: 'sand/sun/new.md', title: 'new', life: 'sun', written: '', dissolves: '', fraction_left: 1 },
-    { rel: 'sand/sun/old.md', title: 'old', life: 'sun', written: '', dissolves: '', fraction_left: 0.1 },
+    { rel: 'sand/sun/new.md', title: 'new', life: 'sun', created: '', dissolves: '', fraction_left: 1 },
+    { rel: 'sand/sun/old.md', title: 'old', life: 'sun', created: '', dissolves: '', fraction_left: 0.1 },
   ],
   links: [
     { from: 'sand/sun/new.md', to: 'stone/Reading/r.md' },

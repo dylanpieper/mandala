@@ -38,11 +38,32 @@ function byOrder<T extends { rel: string }>(items: T[]): T[] {
 }
 function moved(from: string, to: string) {
   order = order.map((r) => (r === from ? to : r));
+  const t = stamps.get(from);
+  if (t) {
+    stamps.delete(from);
+    stamps.set(to, t);
+  }
   const c = carvings.get(from);
   if (c) {
     carvings.delete(from);
     carvings.set(to, c);
   }
+}
+
+// When each note was created and last changed (`created.json` and the file's time).
+// Spread over two years from its path, so the date view shows days far apart.
+const stamps = new Map<string, { created: number; updated: number }>();
+function stampOf(rel: string): { created: number; updated: number } {
+  let s = stamps.get(rel);
+  if (!s) {
+    let h = 0;
+    for (const ch of rel) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const created = Date.now() - (h % 700) * DAY - (h % 23) * HOUR;
+    const updated = h % 4 === 0 ? Date.now() - (h % 300) * MIN : created + (((h >>> 4) % 1000) / 1000) * (Date.now() - created);
+    s = { created, updated };
+    stamps.set(rel, s);
+  }
+  return s;
 }
 
 const carvings = new Map<string, Carving>([['stone/Practice/Impermanence.md', { text: 'The first full sit.', at: new Date(Date.now() - 40 * 86400000).toISOString() }]]);
@@ -52,8 +73,11 @@ const iso = (t: number) => new Date(t).toISOString();
 
 interface Grain {
   life: Life;
-  written: number;
+  created: number;
+  /** When its clock started over (`Grain::restart`); else it runs from `created`. */
+  started?: number;
 }
+const startOf = (g: Grain) => g.started ?? g.created;
 
 const notes = new Map<string, string>([
   ['sand/sun/Drifts in ten seconds.md', '# Drifts in ten seconds\n\nWatch it go. Restore brings it back.\n'],
@@ -101,22 +125,22 @@ const notes = new Map<string, string>([
 
 const grains = new Map<string, Grain>([
   // Runs out ten seconds after the page loads, to watch sand let go on its own.
-  ['sand/sun/Drifts in ten seconds.md', { life: 'sun', written: now - DAY + 10_000 }],
-  ['sand/sun/Morning pages.md', { life: 'sun', written: now - 17 * HOUR - 20 * MIN }],
-  ['sand/breath/Phone number for the framer.md', { life: 'breath', written: now - 20 * MIN }],
-  ['sand/sun/Groceries, Saturday.md', { life: 'sun', written: now - 20 * HOUR - 55 * MIN }],
-  ['sand/moon/quarter/Walking meditation route.md', { life: 'quarter', written: now - 1.3 * DAY }],
-  ['sand/moon/half/To J., unsent.md', { life: 'half', written: now - 3.8 * DAY }],
-  ['sand/moon/full/Half a poem about rain.md', { life: 'full', written: now - 10.5 * DAY }],
-  ['sand/sun/Dream, the lighthouse.md', { life: 'sun', written: now - 3 * HOUR }],
-  ['sand/sun/Idea for the garden.md', { life: 'sun', written: now - 9 * HOUR }],
-  ['sand/breath/Parking, level 3.md', { life: 'breath', written: now - 50 * MIN }],
-  ['sand/moon/quarter/Questions for Thursday.md', { life: 'quarter', written: now - 5 * DAY }],
-  ['sand/moon/quarter/Bread, attempt 2.md', { life: 'quarter', written: now - 0.4 * DAY }],
-  ['sand/moon/half/Gift ideas.md', { life: 'half', written: now - 9 * DAY }],
-  ['sand/moon/half/Something A. said.md', { life: 'half', written: now - 13 * DAY }],
-  ['sand/moon/full/Notes on silence.md', { life: 'full', written: now - 2 * DAY }],
-  ['sand/moon/full/Running.md', { life: 'full', written: now - 24 * DAY }],
+  ['sand/sun/Drifts in ten seconds.md', { life: 'sun', created: now - DAY + 10_000 }],
+  ['sand/sun/Morning pages.md', { life: 'sun', created: now - 17 * HOUR - 20 * MIN }],
+  ['sand/breath/Phone number for the framer.md', { life: 'breath', created: now - 20 * MIN }],
+  ['sand/sun/Groceries, Saturday.md', { life: 'sun', created: now - 20 * HOUR - 55 * MIN }],
+  ['sand/moon/quarter/Walking meditation route.md', { life: 'quarter', created: now - 1.3 * DAY }],
+  ['sand/moon/half/To J., unsent.md', { life: 'half', created: now - 3.8 * DAY }],
+  ['sand/moon/full/Half a poem about rain.md', { life: 'full', created: now - 10.5 * DAY }],
+  ['sand/sun/Dream, the lighthouse.md', { life: 'sun', created: now - 3 * HOUR }],
+  ['sand/sun/Idea for the garden.md', { life: 'sun', created: now - 9 * HOUR }],
+  ['sand/breath/Parking, level 3.md', { life: 'breath', created: now - 50 * MIN }],
+  ['sand/moon/quarter/Questions for Thursday.md', { life: 'quarter', created: now - 5 * DAY }],
+  ['sand/moon/quarter/Bread, attempt 2.md', { life: 'quarter', created: now - 0.4 * DAY }],
+  ['sand/moon/half/Gift ideas.md', { life: 'half', created: now - 9 * DAY }],
+  ['sand/moon/half/Something A. said.md', { life: 'half', created: now - 13 * DAY }],
+  ['sand/moon/full/Notes on silence.md', { life: 'full', created: now - 2 * DAY }],
+  ['sand/moon/full/Running.md', { life: 'full', created: now - 24 * DAY }],
 ]);
 
 const title = (rel: string) => rel.split('/').pop()!.replace(/\.md$/, '');
@@ -131,19 +155,20 @@ const settling: { s: Settled; text: string }[] = [
   text: `# ${title(rel as string)}\n\n`,
 }));
 
-const dissolves = (g: Grain) => (DURATION[g.life] === null ? null : g.written + DURATION[g.life]!);
+const dissolves = (g: Grain) => (DURATION[g.life] === null ? null : startOf(g) + DURATION[g.life]!);
 const ref = (rel: string, g: Grain): NoteRef => ({
   rel,
   title: title(rel),
   life: g.life,
-  written: iso(g.written),
+  created: iso(g.created),
   dissolves: dissolves(g) === null ? null : iso(dissolves(g)!),
 });
 const note = (rel: string): Note => ({
   rel,
   title: title(rel),
   place: rel.startsWith('stone/') ? { kind: 'stone' } : { kind: 'sand', life: grains.get(rel)?.life ?? 'sun' },
-  modified: iso(now - 2 * HOUR),
+  created: iso(grains.get(rel)?.created ?? stampOf(rel).created),
+  updated: iso(stampOf(rel).updated),
 });
 
 function settle(rel: string, reason: Settled['reason']): Settled {
@@ -206,7 +231,7 @@ const handlers: Record<string, (a: any) => unknown> = {
     sand: [...grains.entries()]
       .map(([rel, g]) => {
         const end = dissolves(g);
-        return { ...ref(rel, g), fraction_left: end === null ? 1 : Math.max(0, Math.min(1, (end - Date.now()) / (end - g.written))) };
+        return { ...ref(rel, g), fraction_left: end === null ? 1 : Math.max(0, Math.min(1, (end - Date.now()) / (end - startOf(g)))) };
       })
       .sort((a, b) => (a.dissolves ?? '').localeCompare(b.dissolves ?? '')),
     elsewhere: [],
@@ -232,7 +257,7 @@ const handlers: Record<string, (a: any) => unknown> = {
         folder,
         notes: ov.stone.filter((n) => parts(n.rel).length > 2 && parts(n.rel)[1] === folder).map(stone),
       })),
-      grains: ov.sand.map((s) => ({ rel: s.rel, title: s.title, life: s.life!, written: s.written!, dissolves: s.dissolves, fraction_left: s.fraction_left })),
+      grains: ov.sand.map((s) => ({ rel: s.rel, title: s.title, life: s.life!, created: s.created!, dissolves: s.dissolves, fraction_left: s.fraction_left })),
       links,
       dust: settling.map(({ s }) => ({
         id: s.id,
@@ -330,24 +355,27 @@ const handlers: Record<string, (a: any) => unknown> = {
     return { from: rel, to, linked };
   },
   read_note: ({ rel }) => notes.get(rel) ?? '',
-  write_note: ({ rel, text }) => void notes.set(rel, text),
+  write_note: ({ rel, text }) => {
+    notes.set(rel, text);
+    stamps.set(rel, { ...stampOf(rel), updated: Date.now() });
+  },
   new_sand: ({ title: t, life }: { title: string; life: Life }) => {
     const rel = `${FOLDER[life]}/${t}.md`;
     notes.set(rel, `# ${t}\n\n`);
-    grains.set(rel, { life, written: Date.now() });
+    grains.set(rel, { life, created: Date.now() });
     return rel;
   },
   set_life: ({ rel, life }: { rel: string; life: Life }) => {
     const from = grains.get(rel)!.life;
     if (from === life) {
-      grains.set(rel, { ...grains.get(rel)!, written: Date.now() });
+      grains.set(rel, { ...grains.get(rel)!, started: Date.now() });
       return rel;
     }
     const longer = LIVES.indexOf(life) > LIVES.indexOf(from);
     const to = `${FOLDER[life]}/${title(rel)}.md`;
     notes.set(to, notes.get(rel) ?? '');
     notes.delete(rel);
-    grains.set(to, { ...grains.get(rel)!, life, ...(longer ? { written: Date.now() } : {}) });
+    grains.set(to, { ...grains.get(rel)!, life, ...(longer ? { started: Date.now() } : {}) });
     grains.delete(rel);
     moved(rel, to);
     return to;
@@ -356,7 +384,8 @@ const handlers: Record<string, (a: any) => unknown> = {
     const to = `${FOLDER[life]}/${title(rel)}.md`;
     notes.set(to, notes.get(rel) ?? '');
     notes.delete(rel);
-    grains.set(to, { life, written: Date.now() });
+    // It keeps the time it was created; its clock starts over now.
+    grains.set(to, { life, created: stampOf(rel).created, started: Date.now() });
     moved(rel, to);
     return to;
   },
@@ -364,9 +393,11 @@ const handlers: Record<string, (a: any) => unknown> = {
     const to = `stone/${folder ? folder + '/' : ''}${title(rel)}.md`;
     if (because) carvings.set(to, { text: because, at: new Date().toISOString() });
     notes.set(to, notes.get(rel) ?? '');
+    const created = grains.get(rel)?.created ?? Date.now();
     notes.delete(rel);
     grains.delete(rel);
     moved(rel, to);
+    stamps.set(to, { created, updated: Date.now() });
     return to;
   },
   carving: ({ rel }) => carvings.get(rel) ?? null,
@@ -386,7 +417,7 @@ const handlers: Record<string, (a: any) => unknown> = {
     const i = settling.findIndex((x) => x.s.id === id);
     const [{ s, text }] = settling.splice(i, 1);
     notes.set(s.rel, text);
-    if (s.rel.startsWith('sand/')) grains.set(s.rel, { life: 'sun', written: Date.now() });
+    if (s.rel.startsWith('sand/')) grains.set(s.rel, { life: 'sun', created: Date.now() });
     return s.rel;
   },
   settling: () => settling.map((x) => x.s),

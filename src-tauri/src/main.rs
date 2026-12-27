@@ -186,7 +186,7 @@ fn overview(state: State<App>) -> Res<Overview> {
                     rel: rel.clone(),
                     title: mandala_core::vault::title_of(rel),
                     life: Some(g.life),
-                    written: Some(g.written),
+                    created: Some(g.created),
                     dissolves: g.dissolves,
                 },
                 fraction_left: g.fraction_left(now),
@@ -195,6 +195,7 @@ fn overview(state: State<App>) -> Res<Overview> {
         // Sand: soonest to leave first. Breaths leave when this visit ends,
         // so they come first. Stone: the person's own order, set by dragging.
         sand.sort_by_key(|s| s.note.dissolves.map(|d| d.timestamp()).unwrap_or(i64::MIN));
+        v.date_notes(&mut stone)?;
         sort_by_order(&mut stone, &v.order()?, |n| &n.rel);
         // Folders: the person's own order first, the rest by name.
         let mut folders = v.stone_folders()?;

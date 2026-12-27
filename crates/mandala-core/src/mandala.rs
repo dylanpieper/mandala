@@ -44,7 +44,7 @@ pub struct SandGrain {
     pub rel: String,
     pub title: String,
     pub life: Life,
-    pub written: DateTime<Utc>,
+    pub created: DateTime<Utc>,
     pub dissolves: Option<DateTime<Utc>>,
     /// 1.0 when its clock starts, 0.0 when it runs out. A breath is always 1.0.
     pub fraction_left: f64,
@@ -95,7 +95,7 @@ impl Vault {
                 rel: rel.clone(),
                 title: title_of(rel),
                 life: g.life,
-                written: g.written,
+                created: g.created,
                 dissolves: g.dissolves,
                 fraction_left: g.fraction_left(now),
             })

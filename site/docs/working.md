@@ -52,7 +52,7 @@ Each one exists because breaking it loses a note or confuses the person.
 - **Never name a file `Name 2.md`.** Sync tools name their copies that way, and `copies.rs` looks for such names. Use `fsx::unique_path` (`Name (1).md`).
 - **Lifespans only extend when the person chooses it in Mandala.**
   - A move Mandala did not ask for (Obsidian on the phone), or a shorter lifespan, goes through `Grain::relife`. It never ends later.
-  - A longer lifespan chosen in Mandala goes through `Grain::restart`: the clock starts over, and `written` stays.
+  - A longer lifespan chosen in Mandala goes through `Grain::restart`: the clock starts over, and `created` stays.
 - **`Elsewhere` notes are never swept.** Anything outside `stone/` and `sand/` is left alone.
 - **A path from the window is untrusted.** Every relative path goes through `Vault::path`, which refuses `..` and absolute paths.
 - **Adding a command touches four files:** `src-tauri/src/main.rs`, `src/lib/api.ts`, `src/lib/types.ts`, and `src/lib/mock.ts` (so the screen still works in the browser).
@@ -77,7 +77,7 @@ Each one exists because breaking it loses a note or confuses the person.
 ```
 crates/mandala-core/     every rule about notes, tested
   src/lifespan.rs          Life, Place, place_of: the folder is the lifespan
-  src/clock.rs             life.json: Grain (written, dissolves), visits
+  src/clock.rs             life.json: Grain (created, dissolves), visits
   src/vault.rs             Vault: paths, notes, read/write, reconcile
   src/visit.rs             arrive, let_go, sweep_ran_out, breaths, close
   src/settle.rs            settle, restore, purge: the 24-hour rest
@@ -86,6 +86,7 @@ crates/mandala-core/     every rule about notes, tested
   src/carve.rs             why a stone note is kept (.mandala/carved.json)
   src/attach.rs            pictures: find by name, save into the attachment folder
   src/order.rs             the stone rail's order, set by dragging (.mandala/order.json, folder-order.json)
+  src/created.rs           when each stone note was created (.mandala/created.json)
   src/copies.rs            sync copies (any tool): plain notes; sand copies keep their clock
   src/combine.rs           weave and combine two notes, by holding one on the other
   src/rename.rs            a note's file name follows its first heading, links and all
