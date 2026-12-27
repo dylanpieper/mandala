@@ -252,8 +252,18 @@ The file stays plain SVG:
 - A brush stroke is a filled outline. The other tips are stroked paths.
 - Each `<path>` keeps its tip in `data-tip`, so a drawing opens again with its tips.
 - A filled path from elsewhere opens as a brush stroke.
+- A brush path keeps the hand's points in `data-points`, because its outline cannot give them back.
 
-The eraser lifts whole strokes. On a saved drawing, a held "Let go" lets go of it, as for a note.
+The eraser (`lib/erase.ts`) rubs out the part of a stroke under its circle:
+
+- The circle follows the pen size and shows on the sheet.
+- Each piece that is left is drawn again from its own points and saved as its own `<path>`.
+- A pen, highlighter or pencil path is read back from its `d`.
+- A path from elsewhere, or a brush saved with no `data-points`, is lifted whole.
+- "Whole strokes", beside the eraser, lifts each stroke it touches.
+- ⌘Z undoes one pass of the eraser, from press to release.
+
+On a saved drawing, a held "Let go" lets go of it, as for a note.
 
 ## Not yet
 
