@@ -94,6 +94,11 @@ export function createEditor(
       notes.keep(key, view.state);
       key = next;
       view.setState(notes.take(next, text) ?? fresh(text));
+      // No caret shows until the note is clicked: the editor gives up the focus.
+      view.contentDOM.blur();
+      // WebKit still draws a caret where the selection is, focus or not: take it out of the note too.
+      const sel = view.dom.ownerDocument.getSelection();
+      if (sel?.anchorNode && view.contentDOM.contains(sel.anchorNode)) sel.removeAllRanges();
       // The view belongs to the window, not the note: a note opens in it.
       showMode();
     },

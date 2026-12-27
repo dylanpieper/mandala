@@ -13,10 +13,14 @@ export class NoteStates {
     this.states.set(key, state);
   }
 
-  /** The state put aside on `key`, if its text is still `text`; else null. */
+  /**
+   * The state put aside on `key`, if its text is still `text`; else null.
+   * Its undo history comes back, but not its caret: a note opens at its start,
+   * as if it was never clicked.
+   */
   take(key: string, text: string): EditorState | null {
     const state = this.states.get(key);
     this.states.delete(key);
-    return state && state.doc.toString() === text ? state : null;
+    return state && state.doc.toString() === text ? state.update({ selection: { anchor: 0 } }).state : null;
   }
 }
