@@ -40,6 +40,15 @@ Where two things are compared (arranging, combining), stone sits left, sand righ
 
 - Each rail is 260 px. Its pane toggle slides it out toward its edge. Which rails show is kept in localStorage.
 - The stone rail groups notes by folder. Folders collapse; the closed set is kept in localStorage.
+- The `+` in the stone rail's head makes a folder.
+  - A name field opens at the top of the folder list. Enter makes `stone/<name>/`; Esc, a click away or an empty name cancels.
+  - A name with a slash, a leading dot, or one that is taken in any case is refused under the field.
+- A double-click on a folder's name opens a field to rename it, with the name selected.
+  - Enter renames it, with the same rules as a new folder; Esc or a click away cancels.
+  - Its notes keep their order and carvings, and the open note follows. Links that name the folder in a path are not rewritten.
+- An empty folder shows a faint × where a closed folder shows its count. A click removes the folder.
+  - The × is full while its row is hovered.
+  - A folder with anything in it, such as a note, a picture or an iCloud placeholder, has no ×. Finder's `.DS_Store` does not count.
 - The sand rail's head: the hourglass (`Hourglass.svelte`), the drifting count, and the rail's name.
   - A click turns the hourglass. A faint pause button after the minutes pauses it, and the bells wait.
   - A hold opens its settings: work and rest minutes, volume, and Test.
@@ -111,6 +120,8 @@ Sheets and cards lie over the page on a dimmed, blurred ground. The page stays a
   - Strokes are never drawn as growing dashes: a round cap on a zero-length dash draws a stray dot.
 - **Drag to arrange** (`lib/drag.svelte.ts`, by pointer, not HTML5 drag and drop).
   - In the stone rail: reorder, or drop on another folder to move there.
+  - A folder dragged by its name goes before or after another folder, with its notes.
+    A line shows where it lands. A new folder comes first, and a folder never placed comes after the placed ones, by name.
   - Stone onto the sand rail returns it to sand, once a lifespan is chosen.
   - Sand onto the stone rail opens the keep card with that folder chosen.
   - Rest a note on another for half a second and it glows: drop it there to combine the two.

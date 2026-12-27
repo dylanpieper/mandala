@@ -10,7 +10,7 @@ use mandala_core::mandala::Mandala;
 use mandala_core::order::sort_by_order;
 use mandala_core::rename::{Follow, Renamed};
 use mandala_core::search::Hit;
-use mandala_core::{Arrival, Life, Note, NoteRef, Place, Settled, Vault};
+use mandala_core::{Arrival, FolderRenamed, Life, Note, NoteRef, Place, Settled, Vault};
 use notify::{RecursiveMode, Watcher};
 use serde::Serialize;
 use std::path::PathBuf;
@@ -59,6 +59,8 @@ struct Overview {
     elsewhere: Vec<Note>,
     /// Folders directly in `stone/`, empty ones included.
     folders: Vec<String>,
+    /// The folders in `folders` that hold nothing, so they can be removed.
+    empty: Vec<String>,
 }
 
 fn last_vault_file(app: &AppHandle) -> anyhow::Result<PathBuf> {
@@ -194,7 +196,10 @@ fn overview(state: State<App>) -> Res<Overview> {
         // so they come first. Stone: the person's own order, set by dragging.
         sand.sort_by_key(|s| s.note.dissolves.map(|d| d.timestamp()).unwrap_or(i64::MIN));
         sort_by_order(&mut stone, &v.order()?, |n| &n.rel);
-        Ok(Overview { stone, sand, elsewhere, folders: v.stone_folders()? })
+        // Folders: the person's own order first, the rest by name.
+        let mut folders = v.stone_folders()?;
+        sort_by_order(&mut folders, &v.folder_order()?, |f| f);
+        Ok(Overview { stone, sand, elsewhere, folders, empty: v.empty_stone_folders()? })
     })
 }
 
@@ -234,6 +239,24 @@ fn move_stone(state: State<App>, rel: String, folder: String) -> Res<String> {
     with(&state, |v| v.move_stone(&rel, &folder))
 }
 
+/// A new empty folder in `stone/`. Returns its name.
+#[tauri::command]
+fn new_folder(state: State<App>, name: String) -> Res<String> {
+    with(&state, |v| v.new_folder(&name))
+}
+
+/// Rename a folder in `stone/`; its notes keep their order and carvings.
+#[tauri::command]
+fn rename_folder(state: State<App>, from: String, to: String) -> Res<FolderRenamed> {
+    with(&state, |v| v.rename_folder(&from, &to))
+}
+
+/// Take away an empty folder in `stone/`.
+#[tauri::command]
+fn remove_folder(state: State<App>, name: String) -> Res<()> {
+    with(&state, |v| v.remove_folder(&name))
+}
+
 /// Leaving a note: its file name follows its heading, if the two agreed when it was opened.
 #[tauri::command]
 fn follow_heading(state: State<App>, rel: String, opened: String) -> Res<Follow> {
@@ -255,6 +278,12 @@ fn rename_to(state: State<App>, rel: String, title: String) -> Res<Follow> {
 #[tauri::command]
 fn set_order(state: State<App>, rels: Vec<String>) -> Res<()> {
     with(&state, |v| v.set_order(&rels))
+}
+
+/// The folders of stone in the person's order, set by dragging.
+#[tauri::command]
+fn set_folder_order(state: State<App>, names: Vec<String>) -> Res<()> {
+    with(&state, |v| v.set_folder_order(&names))
 }
 
 #[tauri::command]
@@ -471,7 +500,11 @@ fn main() {
             set_life,
             return_to_sand,
             move_stone,
+            new_folder,
+            remove_folder,
+            rename_folder,
             set_order,
+            set_folder_order,
             keep,
             sweep_ran_out,
             delete_note,

@@ -43,7 +43,7 @@
     onChangeVault();
   }
 
-  let overview = $state<Overview>({ stone: [], sand: [], elsewhere: [], folders: [] });
+  let overview = $state<Overview>({ stone: [], sand: [], elsewhere: [], folders: [], empty: [] });
   let selected = $state<string | null>(null);
   let text = $state('');
   let now = $state(new Date());
@@ -360,6 +360,42 @@
     const parts = rel.split('/');
     return parts.length > 2 ? parts[1] : '';
   };
+
+  /** A new empty folder in stone/. Gives back why the core refused it, or null. */
+  async function newFolder(name: string): Promise<string | null> {
+    try {
+      await api.newFolder(name);
+    } catch (e) {
+      return e instanceof Error ? e.message : String(e);
+    }
+    await refresh();
+    return null;
+  }
+
+  /** Rename a folder in stone/; the open note follows. Gives back why the core refused it, or null. */
+  async function renameFolder(from: string, to: string): Promise<string | null> {
+    await flush();
+    try {
+      const r = await api.renameFolder(from, to);
+      for (const [a, b] of r.moved) follow(a, b);
+    } catch (e) {
+      return e instanceof Error ? e.message : String(e);
+    }
+    await refresh();
+    return null;
+  }
+
+  /** The folders of stone, dragged into a new order. */
+  async function orderFolders(names: string[]) {
+    await api.setFolderOrder(names);
+    await refresh();
+  }
+
+  /** Take away an empty folder in stone/. One that filled since is left as it is. */
+  async function removeFolder(name: string) {
+    await api.removeFolder(name).catch(() => {});
+    await refresh();
+  }
 
   async function placeStone(rel: string, folder: string, target: string | null, after: boolean) {
     await flush();
@@ -695,7 +731,7 @@
     {#if panes.stone && faded('stone')}<div class="edge left" onpointerenter={() => wake('stone')} role="presentation"></div>{/if}
     {#if panes.sand && faded('sand')}<div class="edge right" onpointerenter={() => wake('sand')} role="presentation"></div>{/if}
     <div class="side stone chrome" class:shut={!panes.stone} class:faded={faded('stone')} inert={!panes.stone} onpointerenter={() => wake('stone')} role="presentation">
-      <StoneRail notes={overview.stone} folders={overview.folders} {selected} onOpen={open} onPlace={placeStone} onKeepInto={keepFromDrop} onCombine={startCombine} />
+      <StoneRail notes={overview.stone} folders={overview.folders} empty={overview.empty} {selected} onOpen={open} onPlace={placeStone} onKeepInto={keepFromDrop} onCombine={startCombine} onNewFolder={newFolder} onRenameFolder={renameFolder} onRemoveFolder={removeFolder} onOrderFolders={orderFolders} />
     </div>
 
     <main bind:this={page} class:wide={faded('stone') && faded('sand')}>

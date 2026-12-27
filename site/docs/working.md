@@ -85,7 +85,7 @@ crates/mandala-core/     every rule about notes, tested
   src/arrange.rs           turning an Obsidian vault into a mandala, in place
   src/carve.rs             why a stone note is kept (.mandala/carved.json)
   src/attach.rs            pictures: find by name, save into the attachment folder
-  src/order.rs             the stone rail's order, set by dragging (.mandala/order.json)
+  src/order.rs             the stone rail's order, set by dragging (.mandala/order.json, folder-order.json)
   src/copies.rs            sync copies (any tool): plain notes; sand copies keep their clock
   src/combine.rs           weave and combine two notes, by holding one on the other
   src/rename.rs            a note's file name follows its first heading, links and all

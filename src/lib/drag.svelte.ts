@@ -11,10 +11,11 @@
 
 import type { Life } from './types';
 
+/** What is lifted: a note, or a folder of stone (`rel` is then its name). */
 export interface Lifted {
   rel: string;
   title: string;
-  kind: 'stone' | 'sand';
+  kind: 'stone' | 'sand' | 'folder';
   life?: Life | null;
 }
 
@@ -28,8 +29,8 @@ export interface DropInfo {
 export interface DropOptions {
   accepts: (item: Lifted) => boolean;
   drop: (item: Lifted, info: DropInfo) => void;
-  /** A list item: shows a line before or after, by the pointer's half. */
-  list?: boolean;
+  /** A list item: shows a line before or after, by the pointer's half. Can depend on what is lifted. */
+  list?: boolean | ((item: Lifted) => boolean);
   /** Can take a drop onto itself, after a rest on its middle. */
   onto?: boolean;
   /** Takes only drops onto itself. */
@@ -104,7 +105,7 @@ function mark(el: HTMLElement | null, y: number) {
     }
     if (drag.onto) return;
   }
-  if (opts?.list) {
+  if (opts?.list === true || (typeof opts?.list === 'function' && drag.item && opts.list(drag.item))) {
     const r = el.getBoundingClientRect();
     const after = y > r.top + r.height / 2;
     el.classList.toggle('drop-after', after);
@@ -112,13 +113,14 @@ function mark(el: HTMLElement | null, y: number) {
   }
 }
 
-export function draggable(node: HTMLElement, item: Lifted) {
+/** Lifts `item` on a drag. Null: nothing lifts, and a press stays a click. */
+export function draggable(node: HTMLElement, item: Lifted | null) {
   let current = item;
   let start: { x: number; y: number; id: number } | null = null;
   let dragging = false;
 
   const down = (e: PointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !current) return;
     start = { x: e.clientX, y: e.clientY, id: e.pointerId };
   };
   const move = (e: PointerEvent) => {
@@ -170,7 +172,7 @@ export function draggable(node: HTMLElement, item: Lifted) {
   node.addEventListener('pointercancel', cancel);
   window.addEventListener('keydown', key);
   return {
-    update(next: Lifted) {
+    update(next: Lifted | null) {
       current = next;
     },
     destroy() {

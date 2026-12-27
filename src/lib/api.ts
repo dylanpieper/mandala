@@ -14,6 +14,7 @@ import type {
   Overview,
   Plan,
   Renamed,
+  FolderRenamed,
   Settled,
   VaultInfo,
   Woven,
@@ -46,10 +47,18 @@ export const api = {
   /** A stone note back to sand, beginning `life` now. Returns its new path. */
   returnToSand: (rel: string, life: Life) => call<string>('return_to_sand', { rel, life }),
   moveStone: (rel: string, folder: string) => call<string>('move_stone', { rel, folder }),
+  /** A new empty folder in `stone/`. Returns its name. */
+  newFolder: (name: string) => call<string>('new_folder', { name }),
+  /** Rename a folder in `stone/`; its notes keep their order and carvings. */
+  renameFolder: (from: string, to: string) => call<FolderRenamed>('rename_folder', { from, to }),
+  /** Take away an empty folder in `stone/`. */
+  removeFolder: (name: string) => call<void>('remove_folder', { name }),
   followHeading: (rel: string, opened: string) => call<Follow>('follow_heading', { rel, opened }),
   renameNote: (rel: string, stem: string) => call<Renamed>('rename_note', { rel, stem }),
   renameTo: (rel: string, title: string) => call<Follow>('rename_to', { rel, title }),
   setOrder: (rels: string[]) => call<void>('set_order', { rels }),
+  /** The folders of stone in the person's order, set by dragging. */
+  setFolderOrder: (names: string[]) => call<void>('set_folder_order', { names }),
   keep: (rel: string, folder: string, because: string | null) => call<string>('keep', { rel, folder, because }),
   /** During a visit: lets go of timed sand that has run out. Nothing while sync is still downloading. */
   sweepRanOut: () => call<Settled[]>('sweep_ran_out'),

@@ -7,7 +7,7 @@
 {#if drag.item}
   <div
     class="ghost"
-    class:stone={drag.item.kind === 'stone'}
+    class:stone={drag.item.kind !== 'sand'}
     style="transform: translate({drag.x + 14}px, {drag.y + 10}px)"
     aria-hidden="true"
     transition:fade={{ duration: 160 }}

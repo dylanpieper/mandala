@@ -107,7 +107,7 @@
         class:low={leavingSoon(s.dissolves, now)}
         animate:flip={{ duration: 600 }}
         use:draggable={{ rel: s.rel, title: s.title, kind: 'sand', life: s.life }}
-        use:droppable={{ accepts: (item: Lifted) => item.rel !== s.rel, onto: true, ontoOnly: true, drop: (item: Lifted) => onCombine(s.rel, item.rel) }}
+        use:droppable={{ accepts: (item: Lifted) => item.kind !== 'folder' && item.rel !== s.rel, onto: true, ontoOnly: true, drop: (item: Lifted) => onCombine(s.rel, item.rel) }}
         onclick={() => onOpen(s.rel)}
       >
         <span class="title">{s.title}</span>
