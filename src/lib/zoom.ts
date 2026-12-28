@@ -2,7 +2,7 @@
 // elsewhere) and kept as a window preference. In the app the webview
 // zooms, so pointer positions stay right; in a plain browser, CSS does.
 import { getCurrentWebview } from '@tauri-apps/api/webview';
-import { isTauri } from './api';
+import { api, isTauri } from './api';
 import { modHeld } from './keys';
 
 const KEY = 'mandala.zoom';
@@ -10,9 +10,15 @@ export const LEVELS = [0.8, 0.9, 1, 1.1, 1.25, 1.4, 1.6];
 
 let level = LEVELS.indexOf(1);
 
+// The window's own buttons do not zoom: they move to the page's lines at each size (`lights.rs`).
+function placeLights() {
+  if (isTauri) api.placeLights(LEVELS[level]).catch(() => {});
+}
+
 function apply() {
   const scale = LEVELS[level];
   localStorage.setItem(KEY, String(scale));
+  placeLights();
   if (isTauri) getCurrentWebview().setZoom(scale).catch(() => {});
   else (document.documentElement.style as CSSStyleDeclaration & { zoom: string }).zoom = String(scale);
 }
@@ -28,6 +34,7 @@ export function restoreZoom() {
   const saved = LEVELS.indexOf(Number(localStorage.getItem(KEY) ?? 1));
   if (saved >= 0) level = saved;
   if (LEVELS[level] !== 1) apply();
+  else placeLights();
 }
 
 /** Zoom a step in (1) or out (-1), or back to 100% (0). */

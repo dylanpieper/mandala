@@ -458,6 +458,8 @@ const handlers: Record<string, (a: any) => unknown> = {
   close_visit: () => {
     for (const [r, g] of [...grains.entries()]) if (g.life === 'breath') settle(r, 'swept');
   },
+  // In a browser there are no window buttons to place.
+  place_lights: () => {},
   leave_vault: () => {
     for (const [r, g] of [...grains.entries()]) if (g.life === 'breath') settle(r, 'swept');
   },

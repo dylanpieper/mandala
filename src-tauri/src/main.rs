@@ -4,6 +4,8 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod lights;
+
 use chrono::Utc;
 use mandala_core::arrange::Plan;
 use mandala_core::mandala::Mandala;
@@ -443,6 +445,13 @@ fn leave_vault(state: State<App>) -> Res<()> {
     Ok(())
 }
 
+/// The page zoomed: the window's buttons move to its lines again (`lights.rs`).
+#[tauri::command]
+fn place_lights(window: tauri::Window, zoom: f64) {
+    lights::set_zoom(zoom);
+    lights::place(&window);
+}
+
 /// Tauri's default menu, with ⌘M opening the mandala view instead of
 /// minimizing (the window's own button still minimizes).
 #[cfg(target_os = "macos")]
@@ -481,6 +490,13 @@ fn main() {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let _ = window.emit("close-requested", ());
+            }
+            // AppKit puts its buttons back on these; Mandala's lines are elsewhere (`lights.rs`).
+            if matches!(
+                event,
+                WindowEvent::Resized(_) | WindowEvent::Focused(_) | WindowEvent::ThemeChanged(_) | WindowEvent::ScaleFactorChanged { .. }
+            ) {
+                lights::place(window);
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -523,6 +539,7 @@ fn main() {
             combine,
             close_visit,
             leave_vault,
+            place_lights,
         ])
         .build(tauri::generate_context!())
         .expect("Mandala could not start");

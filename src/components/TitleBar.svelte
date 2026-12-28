@@ -109,7 +109,7 @@
     grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
     column-gap: 16px;
     align-items: center;
-    padding: 0 14px 0 84px; /* room for the window's own buttons */
+    padding: 0 14px 0 92px; /* room for the window's own buttons, and 15 px after them */
     border-bottom: 1px solid var(--line);
     background: var(--rail);
   }

@@ -21,6 +21,9 @@ Where two things are compared (arranging, combining), stone sits left, sand righ
 ### The title bar
 
 - The left holds only room for the window's buttons, so zoom cannot shift a gap there.
+  - The buttons line up with the stone in the stone rail and sit centered in the bar (`src-tauri/src/lights.rs`).
+  - At 100% their left edge is at 17 px, the left edge of the stone, and their middle at 22 px, the middle of the 44 px bar.
+  - The page zooms and the buttons do not, so they move to the same lines at each zoom. AppKit's own place returns on a resize, focus or theme change, so each of those places them again.
 - The glyph and the vault's name in the middle, then the open note's folders. The name opens a small menu: Show in Finder (File Explorer off a Mac), and Open another vault (⌘O).
   - Another vault is chosen first. Cancelling, or choosing the same vault, changes nothing.
   - Only a new folder ends the visit. If it does not open, the choose screen offers the way back.
