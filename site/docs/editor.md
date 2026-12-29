@@ -61,7 +61,7 @@ This includes typing, formatting, lists, tables and embeds.
 - One editor shows every note. Each note keeps its own history until Mandala closes.
   - When another note opens, the editor's state is put aside under the note's path.
   - When the note opens again with the same text, its history comes back.
-  - When its text changed elsewhere meanwhile (on the phone, say), the note opens with no history.
+  - When its text changed elsewhere meanwhile, the note opens with no history.
   - A rename takes the history with it (`rekey`).
 - ⌘Z never reaches another note.
 - History is CodeMirror's (`@codemirror/commands` 6.11.1): at least 100 steps, and typing within 500 ms is one step.

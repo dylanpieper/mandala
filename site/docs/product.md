@@ -1,33 +1,33 @@
 # Product
 
-Mandala is a minimalist markdown notes app built around impermanence. It is Obsidian's file model with one change: **every note begins as sand and will dissolve, unless you set it in stone.** Think of sand as drafts: Mandala is draft-first, for people who write first, decide later, and dislike clutter. Your notes stay plain files. Edit them anywhere, such as Obsidian on your phone.
+Mandala is a minimalist markdown notes app built around impermanence. It uses Obsidian's file model, but every note begins as sand and will dissolve unless you set it in stone. Think of sand as drafts for people who write first and keep only what matters most. Your notes stay plain files. Edit them anywhere, such as Obsidian on your phone.
 
-## In short
+## Summary
 
-- **Write a draft.** A new note is sand: a draft with a lifespan, from a breath to a full moon.
-- **Keep what matters.** Hold a note to set it in stone, with a reason if you like. Stone stays.
-- **Let the rest go.** When its time runs out, sand is swept. It can still be restored for a day.
-- **Open Mandala to let time catch up.** Nothing happens while Mandala is closed. When you open it, what ran out settles, and one message says how many left, with Restore.
+- **Write a draft.** A new note is sand, or a draft with a lifespan, from an ephemeral breath to a full moon.
+- **Keep what matters.** Hold a note to set it in stone, with a reason if you want to remember why you kept it.
+- **Let the rest go.** When its time runs out, a sand note is swept away. Don't worry: it can still be restored for 24 hours before being deleted.
+- **Open Mandala to let time catch up.** Nothing happens while Mandala is closed. When you open it, sand notes are swept if their time ran out, and a message says how many were removed with a restore option.
 
-## Words
+## Definitions
 
 | Word | Means |
 |---|---|
 | **Sand** | A draft: a note with a lifespan, in `sand/`. Everything new is sand. |
 | **Stone** | A kept note, in `stone/`: a draft you decided to keep. It never dissolves. |
 | **Lifespan** | How long sand lasts: a breath, a sun, or a quarter, half or full moon. |
-| **Keep / set in stone** | Move a sand note into stone, deliberately: a three-second hold and an optional reason. |
+| **Set in stone** | Move a sand note into stone with a three-second hold and an optional reason. |
 | **Let go** | A note leaving because the person held Let go. |
 | **Sweep** | A note leaving because its time ran out. |
 | **Settling** | The 24 hours after a note leaves, when it can still be restored. Never shown as a folder. |
-| **Visit** | One session of Mandala, from opening to closing. |
-| **Arrival** | The start of a visit, when time catches up. |
+| **Session** | Mandala from opening to closing. |
+| **Arrival** | The start of a session, when time catches up. |
 
 ## Lifespans
 
 | Lifespan | Lasts | Folder |
 |---|---|---|
-| A breath | until the end of the visit in which Mandala first sees it | `sand/breath/` |
+| A breath | one session | `sand/breath/` |
 | A sun | 24 hours | `sand/sun/` |
 | A quarter moon | 7.4 days | `sand/moon/quarter/` |
 | A half moon | 14.8 days | `sand/moon/half/` |
@@ -36,10 +36,10 @@ Mandala is a minimalist markdown notes app built around impermanence. It is Obsi
 - Timed lifespans count from when the note was **created**, not from when Mandala first saw it. A note written on the phone on Monday is a Monday note.
 - A breath has no clock.
   - Written in Mandala, it leaves when you close.
-  - Written on the phone, it leaves when your next visit ends.
+  - Written on the phone, it leaves when your next session ends.
 - Timed sand that runs out while Mandala is open is swept at that moment, even when its window is not in front. If the note is open, its page crumbles into sand. Its row leaves the rail, and a message offers Restore.
 - In Mandala, change a note's lifespan from the five in its header. A shorter one can only make the note end sooner. A longer one, or its own again, starts its clock over.
-- Moved anywhere else (in Obsidian on the phone, say), a note can only end sooner.
+- Moved anywhere else (e.g., in Obsidian), a note can only end sooner.
 - A loose note directly in `sand/` (or in an unknown subfolder) is a sun. One directly in `sand/moon/` is a full moon.
 
 ## Opening and closing
@@ -48,8 +48,24 @@ While Mandala is closed, nothing happens to notes. Opening is when time catches 
 
 - **Opening** waits until sync has brought every note down, so nothing is swept from an old view. This is usually instant; a small turning glyph shows only if it is not.
 - Then the sand that ran out while Mandala was closed settles.
-- If notes left since your last visit, one message at the foot of the page says how many, for eight seconds: "3 notes left while you were away". **Restore** brings all of them back. Search (⌘P) restores one at a time.
+- If notes left since your last session, one message at the foot of the page says how many, for eight seconds: "3 notes left while you were away". **Restore** brings all of them back. Search (⌘P) restores one at a time.
 - **Closing** (window close or ⌘Q) saves, then quits. Breaths settle as Mandala closes, and the next opening names them in its message.
+
+## Install
+
+Mandala is not signed with Apple or Microsoft yet. The first time it opens, your system asks you to confirm, and then it never asks again.
+
+### macOS
+
+1. Open the DMG and drag **Mandala** to **Applications**.
+2. Open Mandala. When macOS says it could not verify the app, choose **Done**.
+3. Open **System Settings** › **Privacy & Security**, then choose **Open Anyway**.
+4. Choose **Open Anyway** again and enter your password.
+
+### Windows
+
+1. Open the installer. When Windows says it protected your PC, choose **More info**.
+2. Choose **Run anyway**.
 
 ## First open
 
@@ -62,20 +78,19 @@ Mandala takes a snapshot of the whole vault first.
 
 ## File names
 
-You never have to think about file names. Write. A note's title sits in its own field above the note. Its file takes that name as soon as you finish the title: Enter, a click into the note, or leaving it.
+You never have to think about file names. Write. A note's title is in a first-level heading (i.e., `# Title`) above the note. The filename takes the title name.
 
-- The title is the note's first `# heading` on disk, but you never see or change the `#`. A heading typed in the note is just a heading in the note.
-- Clear the title and the file keeps its name, which shows faintly in the field. Nothing is ever called "Untitled".
+- The title is the note's first `# heading`. A heading typed lower in the note is just a heading in the note.
+- Clear the title and the file keeps its name, which shows faintly in its place. Nothing is ever called "Untitled".
 - Every link to the note follows it, as in Obsidian: `[[links]]` with their aliases and headings, embeds, and markdown links.
 - Two notes with the same title are told apart: "Rain", then "Rain (1)", "Rain (2)".
-- A message says what was renamed, with Undo. Undo puts back both the title and the name you had.
-- A name you choose yourself, different from the heading (in Obsidian on the phone, say), is yours. Mandala never changes it. To hand the name back, make it match the heading again.
-- A note made in Mandala gets a heading for its title. A note from elsewhere with no heading shows its file name as its title, as Obsidian does. Change it, and the file is renamed, links and all. Mandala does not add a heading to it.
+- A name you choose yourself, different from the heading (e.g., in Obsidian) is yours. Mandala never changes it. To hand the name back, make it match the heading again.
+- A note made in Mandala gets a heading for its title. A note from elsewhere with no heading shows its file name as its title. Change it, and the file is renamed, links and all. Mandala does not add a heading to it.
 
-A rename waits in these cases, and a quiet message says why:
+A rename waits in these cases, and a message says why:
 
-- Sync still has notes to bring down.
-- A note that links here was changed elsewhere in the last minute (on the phone, say).
+- Sync still has notes to bring in.
+- A note that links here was changed elsewhere in the last minute.
 - A note outside the mandala links here.
 
 Mandala tries again the next time you finish the title or leave the note.

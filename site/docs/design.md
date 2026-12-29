@@ -26,7 +26,7 @@ Where two things are compared (arranging, combining), stone sits left, sand righ
   - The page zooms and the buttons do not, so they move to the same lines at each zoom. AppKit's own place returns on a resize, focus or theme change, so each of those places them again.
 - The glyph and the vault's name in the middle, then the open note's folders. The name opens a small menu: Show in Finder (File Explorer off a Mac), and Open another vault (⌘O).
   - Another vault is chosen first. Cancelling, or choosing the same vault, changes nothing.
-  - Only a new folder ends the visit. If it does not open, the choose screen offers the way back.
+  - Only a new folder ends the session. If it does not open, the choose screen offers the way back.
 - At the right: Mandala (⌘M), Search (⌘P), the two pane toggles (stone ⌘[, sand ⌘]), and last the menu (☰).
   - The menu lists every shortcut as an item to click, in three groups: Note, Format and Window (`lib/menu.ts`, `Menu.svelte`).
   - An item runs the same action as its keys. An item that needs an open note is faint until there is one.
@@ -148,7 +148,7 @@ With `prefers-reduced-motion`, the tokens become 1 ms.
 |---|---|
 | Arrive | Nothing if arriving is quick. After 400 ms the glyph fades in and turns slowly (12 s a turn). While sync goes on, "Syncing" and its count fade in. |
 | The main window | It fades in over `--settle` once its first note is open, so empty rails never flash. |
-| Leaving soon | The note opens under a fall of sand (`SandFall.svelte`). Drag across it like a broom, or hold Sweep. It clears once 80% is swept, and stays clear for the visit. It follows the page as rails open and shut. |
+| Leaving soon | The note opens under a fall of sand (`SandFall.svelte`). Drag across it like a broom, or hold Sweep. It clears once 80% is swept, and stays clear for the session. It follows the page as rails open and shut. |
 | Keep | The rune paints on and sets (950 ms). Then the note's row lifts out of the sand rail as a card and glides to its stone folder, from sand to stone (700 ms, `lib/flight.ts`). Nothing flies when a rail is hidden or faded, or the folder is closed. |
 | Let go, and sand that runs out | The open page crumbles into grains (`lib/crumble.ts`) that a soft wind carries right (about 2.2 s). The row stays until the sand has mostly blown (1.5 s), then the rows below close up (600 ms). Refreshes wait meanwhile, so the row never jumps early. |
 
