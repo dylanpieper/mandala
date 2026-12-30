@@ -19,6 +19,7 @@ Read this before changing anything in `crates/mandala-core`.
     kept.jsonl                   one line per keep: { rel, from, at, because, life }
     carved.json                  why each stone note is kept: { path: { text, at, ino } } (`carve.rs`)
     order.json                   the stone rail's order, set by dragging: a list of paths (`order.rs`)
+    folder-order.json            the order of stone's folders, set by dragging: a list of names (`order.rs`)
     swept.log                    after a day: time, reason, path. No text from the note.
 
 <state folder>/                  macOS: ~/Library/Application Support/app.mandala.notes/

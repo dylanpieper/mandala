@@ -27,8 +27,10 @@ export interface Overview {
   stone: Note[];
   sand: SandItem[];
   elsewhere: Note[];
-  /** Folders directly in stone/, empty ones included. */
+  /** Folders directly in stone/, empty ones included: the person's order first, the rest by name. */
   folders: string[];
+  /** The folders that hold nothing, so they can be removed. */
+  empty: string[];
 }
 
 export interface Arrival {
@@ -39,6 +41,12 @@ export interface Arrival {
 }
 
 /** A note renamed to follow its heading (`rename.rs`), and the notes whose links changed. */
+/** A stone folder renamed: its new name, and each note's path before and after. */
+export interface FolderRenamed {
+  name: string;
+  moved: [string, string][];
+}
+
 export interface Renamed {
   from: string;
   to: string;

@@ -29,5 +29,5 @@ pub mod visit;
 pub use clock::{Clock, Grain};
 pub use lifespan::{place_of, Life, Place};
 pub use settle::{Reason, Settled};
-pub use vault::{Note, Vault};
+pub use vault::{FolderRenamed, Note, Vault};
 pub use visit::{Arrival, NoteRef};

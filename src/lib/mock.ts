@@ -3,7 +3,7 @@
 // screenshotted and tested without the app. It is not the real logic: that
 // lives, tested, in `crates/mandala-core`.
 
-import type { Arrival, Carving, Follow, Hit, Life, Mandala, Note, NoteRef, Overview, Plan, Renamed, Settled, VaultInfo, Woven, WovenLine } from './types';
+import type { Arrival, Carving, Follow, FolderRenamed, Hit, Life, Mandala, Note, NoteRef, Overview, Plan, Renamed, Settled, VaultInfo, Woven, WovenLine } from './types';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -22,8 +22,16 @@ const LIVES: Life[] = ['breath', 'sun', 'quarter', 'half', 'full'];
 
 // The person's own order, as `.mandala/order.json` keeps it.
 let order: string[] = [];
+// The folders' own order, as `.mandala/folder-order.json` keeps it.
+let folderOrder: string[] = [];
 // Folders in stone stay after their last note leaves, as on disk.
 const stoneFolders = new Set<string>();
+const stoneFolderList = () =>
+  [...new Set([...stoneFolders, ...[...notes.keys()].map((r) => r.split('/')).filter((p) => p[0] === 'stone' && p.length > 2).map((p) => p[1])])].sort();
+function byFolderOrder(names: string[]): string[] {
+  const rank = (n: string) => (folderOrder.includes(n) ? folderOrder.indexOf(n) : folderOrder.length);
+  return [...names].sort((a, b) => rank(a) - rank(b));
+}
 function byOrder<T extends { rel: string }>(items: T[]): T[] {
   const rank = (r: string) => (order.includes(r) ? order.indexOf(r) : order.length);
   return [...items].sort((a, b) => rank(a.rel) - rank(b.rel));
@@ -202,7 +210,8 @@ const handlers: Record<string, (a: any) => unknown> = {
       })
       .sort((a, b) => (a.dissolves ?? '').localeCompare(b.dissolves ?? '')),
     elsewhere: [],
-    folders: [...new Set([...stoneFolders, ...[...notes.keys()].map((r) => r.split('/')).filter((p) => p[0] === 'stone' && p.length > 2).map((p) => p[1])])].sort(),
+    folders: byFolderOrder(stoneFolderList()),
+    empty: stoneFolderList().filter((f) => ![...notes.keys()].some((r) => r.startsWith(`stone/${f}/`))),
   }),
   mandala: (): Mandala => {
     const ov = handlers.overview({}) as Overview;
@@ -235,6 +244,7 @@ const handlers: Record<string, (a: any) => unknown> = {
     };
   },
   set_order: ({ rels }: { rels: string[] }) => void (order = [...new Set(rels)]),
+  set_folder_order: ({ names }: { names: string[] }) => void (folderOrder = [...new Set(names)]),
   move_stone: ({ rel, folder }: { rel: string; folder: string }) => {
     const from = rel.split('/');
     if (from.length > 2) stoneFolders.add(from[1]);
@@ -244,6 +254,41 @@ const handlers: Record<string, (a: any) => unknown> = {
     notes.delete(rel);
     moved(rel, to);
     return to;
+  },
+  // The rules of `Vault::new_folder`, in short.
+  new_folder: ({ name }: { name: string }) => {
+    const n = name.trim();
+    if (!n) throw new Error('A folder needs a name.');
+    if (/[/\\]/.test(n) || n.startsWith('.')) throw new Error("A folder name can't have a slash or start with a dot.");
+    if ([...n].some((c) => c.charCodeAt(0) < 32 || (c.charCodeAt(0) >= 127 && c.charCodeAt(0) < 160))) throw new Error("A folder name can't hold a control character.");
+    if (new TextEncoder().encode(n).length > 255) throw new Error('That name is too long.');
+    if ((handlers.overview({}) as Overview).folders.some((f) => f.toLowerCase() === n.toLowerCase())) throw new Error(`There is already a folder named ${n}.`);
+    stoneFolders.add(n);
+    folderOrder = [n, ...folderOrder];
+    return n;
+  },
+  // The rules of `Vault::rename_folder`, in short.
+  rename_folder: ({ from, to }: { from: string; to: string }): FolderRenamed => {
+    const n = to.trim();
+    if (n === from) return { name: from, moved: [] };
+    if (!n) throw new Error('A folder needs a name.');
+    if (/[/\\]/.test(n) || n.startsWith('.')) throw new Error("A folder name can't have a slash or start with a dot.");
+    if (n.toLowerCase() !== from.toLowerCase() && stoneFolderList().some((f) => f.toLowerCase() === n.toLowerCase())) throw new Error(`There is already a folder named ${n}.`);
+    const pairs: [string, string][] = [...notes.keys()].filter((r) => r.startsWith(`stone/${from}/`)).map((r) => [r, `stone/${n}/${r.slice(from.length + 7)}`]);
+    for (const [a, b] of pairs) {
+      notes.set(b, notes.get(a) ?? '');
+      notes.delete(a);
+      moved(a, b);
+    }
+    stoneFolders.delete(from);
+    stoneFolders.add(n);
+    folderOrder = folderOrder.map((f) => (f === from ? n : f));
+    return { name: n, moved: pairs };
+  },
+  remove_folder: ({ name }: { name: string }) => {
+    if (!(handlers.overview({}) as Overview).empty.includes(name)) throw new Error('Only an empty folder can be removed.');
+    stoneFolders.delete(name);
+    folderOrder = folderOrder.filter((f) => f !== name);
   },
   // The name follows the heading (`rename.rs`), in short: no sync to wait for here.
   follow_heading: ({ rel, opened }: { rel: string; opened: string }): Follow => {
