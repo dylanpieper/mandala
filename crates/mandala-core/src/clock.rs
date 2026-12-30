@@ -16,6 +16,8 @@ use std::path::Path;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Grain {
     pub life: Life,
+    /// Named `written` in 0.3 and before, so an older `life.json` still reads.
+    #[serde(alias = "written")]
     pub created: DateTime<Utc>,
     /// `None` for a breath, which leaves at the end of a visit instead.
     pub dissolves: Option<DateTime<Utc>>,
@@ -109,6 +111,18 @@ mod tests {
 
     fn t(h: i64) -> DateTime<Utc> {
         Utc.with_ymd_and_hms(2026, 10, 31, 6, 0, 0).unwrap() + Duration::hours(h)
+    }
+
+    #[test]
+    fn a_clock_from_0_3_reads_written_as_created() {
+        let g = Grain::new(Life::Sun, t(0), 1, None);
+        let mut clock = Clock::default();
+        clock.grains.insert("sand/sun/a.md".into(), g.clone());
+        let old = serde_json::to_string(&clock).unwrap().replace("\"created\"", "\"written\"");
+        assert!(old.contains("\"written\""));
+        let read: Clock = serde_json::from_str(&old).unwrap();
+        assert_eq!(read.grains["sand/sun/a.md"], g);
+        assert!(serde_json::to_string(&read).unwrap().contains("\"created\""));
     }
 
     #[test]

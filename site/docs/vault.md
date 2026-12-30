@@ -64,6 +64,7 @@ Obsidian hides folders that start with a dot, so `.mandala/` (and with it settli
   - The same one starts the clock over too, and the note does not move.
 - A move made in Obsidian goes through `reconcile` and `relife`, so it never extends.
 - `created` is always the real creation time, also after a return from stone. The clock counts from `started` when it is set.
+  A `life.json` from 0.3 or before names it `written`, and it reads as `created`.
 - `life` always equals the folder. `dissolves` is the clock start plus the duration.
   A folder change outside a choice in Mandala goes through `Grain::relife`, so `dissolves` can only get earlier.
 - `arrive` begins a visit, before any note is written in it.
