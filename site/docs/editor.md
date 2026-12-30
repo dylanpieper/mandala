@@ -50,6 +50,7 @@ On the line being edited, a click places the caret. Use ⌘-click there to follo
 - Decorations are rebuilt on document, selection, viewport and focus changes. Never on a timer.
 - Replace decorations (hidden syntax) must not overlap one another. `[[wikilinks]]` are found by pattern first. CommonMark `Link` nodes that overlap them are skipped.
 - Loading a different note uses `EditorHandle.load`. It gives the editor a new state, so it is not an edit, it does not save, and it cannot be undone.
+- A note opens as if it was never clicked. The editor gives up the focus and the selection, so no caret shows until you click in it.
 - Saving is the window's job (`Main.svelte`): 400 ms after typing stops, and always before switching notes or closing.
 
 ## Undo (`history.ts`)
@@ -59,7 +60,7 @@ This includes typing, formatting, lists, tables and embeds.
 
 - One editor shows every note. Each note keeps its own history until Mandala closes.
   - When another note opens, the editor's state is put aside under the note's path.
-  - When the note opens again with the same text, its state comes back: its history and its caret.
+  - When the note opens again with the same text, its history comes back.
   - When its text changed elsewhere meanwhile (on the phone, say), the note opens with no history.
   - A rename takes the history with it (`rekey`).
 - ⌘Z never reaches another note.

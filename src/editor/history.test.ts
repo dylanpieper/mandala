@@ -45,4 +45,14 @@ describe('NoteStates', () => {
     expect(undoDepth(sun)).toBe(0);
     expect(run(sun, undo).doc.toString()).toBe('Sun');
   });
+
+  it('gives a note back with the caret at its start, as if never clicked', () => {
+    const notes = new NoteStates();
+    const rain = type(make('Rain'), ' falls');
+    notes.keep('rain.md', rain.update({ selection: { anchor: 7 } }).state);
+    const back = notes.take('rain.md', 'Rain falls')!;
+    expect(back.selection.main.head).toBe(0);
+    expect(back.selection.main.empty).toBe(true);
+    expect(undoDepth(back)).toBe(1);
+  });
 });
