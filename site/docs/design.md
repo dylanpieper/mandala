@@ -114,8 +114,15 @@ Sheets and cards lie over the page on a dimmed, blurred ground. The page stays a
   - It opens for a stone note dropped on the sand rail, and for Return to sand in the menu (⌘↵).
   - A held press (or Enter held on the focused one) chooses. Esc or a click outside cancels.
 - **The mandala view** (⌘M): stone as a lotus, sand drifting outward, links between notes.
-  - Dust past the rim is what was let go today. A touch opens a card with its title, when it left, and its text.
+  - Dust past the rim is what left today. A touch opens a card with its title, when it left, and its text.
   - Restore there is a hold. Back, Esc or a click outside closes the card.
+  - The caption, the card with its text and each card in the list show why a note left. A broom means it was swept, the wind means it was let go, and a join means it went into another note.
+  - **Restore · N**, at the top right while there is dust, opens a list of it, newest first. The dust glows where it lies and the rest of the mandala fades back.
+    - A card has the note's title, its icon and the time since it left, as "2m" or "5h". A click on the title opens its text.
+    - The card under the pointer, or with the keys, makes its dot shine brighter.
+    - A held ↺ restores the note, and the view stays open for the next. The card folds away.
+    - A second press, or Esc, closes the list. Esc closes an open card first.
+    - When nothing is left to restore, the list closes and Restore fades.
 
 ## Acting
 

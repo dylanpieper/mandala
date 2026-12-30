@@ -2,8 +2,9 @@
   // The vault as a mandala (⌘M). Stone blooms in the middle, a petal per
   // folder; sand drifts out toward the rim as it ages; past the rim lies the
   // dust of what settled today. Touch a note to open it; touch dust to look
-  // at it, then hold Restore to bring it back.
-  import { fade, fly } from 'svelte/transition';
+  // at it, then hold Restore to bring it back. Restore · N lights the dust
+  // and lets the rest of the mandala fade back, with a list of the day's dust.
+  import { fade, fly, slide } from 'svelte/transition';
   import Glyph from './Glyph.svelte';
   import LifeMark from './LifeMark.svelte';
   import Icon from './Icon.svelte';
@@ -11,6 +12,7 @@
   import { hold } from '../lib/hold';
   import { layout, R, type PlacedDust } from '../lib/mandala';
   import { sinceWhen, timeLeft } from '../lib/time';
+  import { ago, newestFirst, reasonIcon } from '../lib/dustlist';
   import type { Mandala } from '../lib/types';
 
   let {
@@ -18,7 +20,7 @@
     now,
     onOpen,
     onRestore,
-  }: { picture: Mandala; now: Date; onOpen: (rel: string) => void; onRestore: (id: string) => void } = $props();
+  }: { picture: Mandala; now: Date; onOpen: (rel: string) => void; onRestore: (id: string, stay?: boolean) => Promise<string> } = $props();
 
   const l = $derived(layout(picture));
 
@@ -68,10 +70,38 @@
     onRestore(id);
   }
   function escape(e: KeyboardEvent) {
-    // Esc closes the preview before it closes the mandala.
-    if (peek && e.key === 'Escape') {
+    // Esc closes the preview, then the restore list, then the mandala.
+    if (e.key !== 'Escape') return;
+    if (peek) {
       e.stopPropagation();
       peek = null;
+    } else if (gathered) {
+      e.stopPropagation();
+      gathered = false;
+    }
+  }
+
+  // The restore list. While it is open the dust glows where it lies, the rest
+  // of the mandala fades back, and a card's dot shines brighter while the
+  // card is under the pointer or the keys (`hot`).
+  let gathered = $state(false);
+  let hot = $state<string | null>(null);
+  let leaving = $state(new Set<string>());
+  const listed = $derived(newestFirst(l.dust));
+
+  $effect(() => {
+    if (l.dust.length === 0) gathered = false;
+  });
+
+  // Restored: the card folds away as the note comes back. A restore that
+  // fails puts the card back.
+  async function restoreCard(d: PlacedDust) {
+    if (leaving.has(d.id)) return;
+    leaving = new Set([...leaving, d.id]);
+    try {
+      await onRestore(d.id, true);
+    } catch {
+      leaving = new Set([...leaving].filter((id) => id !== d.id));
     }
   }
 
@@ -79,6 +109,12 @@
 </script>
 
 <div class="mandala" transition:fade={{ duration: 420 }}>
+  {#if l.dust.length}
+    <button class="pill restore" class:open={gathered} aria-expanded={gathered} onclick={() => (gathered = !gathered)} transition:fade={{ duration: 420 }}>
+      <Icon name="restore" />Restore<span class="dot-sep" aria-hidden="true">·</span>{l.dust.length}
+    </button>
+  {/if}
+
   <svg viewBox="-500 -500 1000 1000" role="group" aria-label="Mandala">
     <defs>
       <radialGradient id="glow">
@@ -88,6 +124,8 @@
       </radialGradient>
     </defs>
 
+    <!-- Everything but the dust, which fades back while the restore list is open. -->
+    <g class="rest" class:quiet={gathered}>
     <circle r={R.rim} fill="url(#glow)" />
     <g class="guides">
       <circle r={R.lotus} />
@@ -119,6 +157,7 @@
     {#each [...l.seeds, ...l.petals.flatMap((p) => p.notes)] as s (s.rel)}
       <g
         class="node stone"
+        data-node={s.rel}
         style="transform: translate({s.x}px, {s.y}px)"
         role="button"
         tabindex="0"
@@ -139,6 +178,7 @@
       <g
         class="node grain"
         class:breath={g.life === 'breath'}
+        data-node={g.rel}
         style="transform: translate({g.x}px, {g.y}px); --c: {g.color}; --delay: {(i * 0.37) % 6}s"
         role="button"
         tabindex="0"
@@ -156,9 +196,13 @@
       </g>
     {/each}
 
+    </g>
+
     {#each l.dust as d (d.id)}
       <g
         class="node dust"
+        class:lit={gathered}
+        class:hot={gathered && hot === d.id}
         style="transform: translate({d.x}px, {d.y}px); --o: {d.opacity}"
         role="button"
         tabindex="0"
@@ -188,11 +232,37 @@
           <p class="meta mono"><LifeMark life={grain.life} /><span style="color: {grain.color}">{timeLeft(grain.dissolves, now)}</span></p>
         {:else if dust}
           <p class="title serif">{dust.title}</p>
-          <p class="meta"><Icon name="wind" size={14} />Let go {sinceWhen(dust.at, now)}</p>
+          <p class="meta"><Icon name={reasonIcon(dust.reason)} size={14} />{sinceWhen(dust.at, now)}</p>
         {/if}
       </div>
     {/key}
   </div>
+
+  {#if gathered}
+    <!-- The day's dust, gathered: newest first, each restored with a held ↺. -->
+    <div class="restoring" role="list" aria-label="Notes to restore">
+      {#each listed as d, i (d.id)}
+        <div
+          class="card"
+          class:gone={leaving.has(d.id)}
+          role="listitem"
+          onpointerenter={() => (hot = d.id)}
+          onpointerleave={() => (hot = null)}
+          onfocusin={() => (hot = d.id)}
+          onfocusout={() => (hot = null)}
+          in:fly={{ x: 6, duration: 420, delay: i * 40 }}
+          out:slide={{ duration: 300 }}
+        >
+          <span class="seed"></span>
+          <button class="what" onclick={() => look(d)}>
+            <span class="name">{d.title}</span>
+            <span class="when mono"><Icon name={reasonIcon(d.reason)} size={12} />{ago(d.at, now)}</span>
+          </button>
+          <button class="pill back" aria-label="Hold to restore {d.title}" use:hold={{ done: () => restoreCard(d) }}><Icon name="restore" size={15} /></button>
+        </div>
+      {/each}
+    </div>
+  {/if}
 
   {#if peek}
     <!-- The dust, looked at: a click outside or Esc puts it back. -->
@@ -200,7 +270,7 @@
       <div class="peek" role="dialog" aria-label={peek.title} transition:fly={{ y: 8, duration: 260 }}>
         <header>
           <h2 class="serif">{peek.title}</h2>
-          <p class="meta"><Icon name="wind" size={14} />Let go {sinceWhen(peek.at, now)}</p>
+          <p class="meta"><Icon name={reasonIcon(peek.reason)} size={14} />{sinceWhen(peek.at, now)}</p>
         </header>
         {#if peekText}
           <div class="text serif">{peekText}</div>
@@ -346,6 +416,120 @@
   .dust .dot {
     fill: var(--bone);
     opacity: var(--o);
+    transition: opacity var(--quick) var(--ease), transform var(--quick) var(--ease);
+  }
+  /* The restore list open: the rest fades back and the dust glows, breathing. */
+  .rest {
+    transition: opacity var(--settle) var(--ease);
+  }
+  .rest.quiet {
+    opacity: 0.14;
+    pointer-events: none;
+  }
+  .dust.lit .dot {
+    opacity: 1;
+    transform: scale(1.6);
+    filter: drop-shadow(0 0 3px var(--bone));
+    animation: glow var(--breath) var(--ease) infinite alternate;
+  }
+  .dust.hot .dot {
+    transform: scale(2.6);
+  }
+  @keyframes glow {
+    to {
+      filter: drop-shadow(0 0 7px var(--bone));
+    }
+  }
+
+  /* Restore · N, and the day's dust gathered beneath it. */
+  .restore {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    z-index: 1;
+  }
+  .restore.open {
+    border-color: var(--line-strong);
+    background: var(--hover);
+    color: var(--bone);
+  }
+  .dot-sep {
+    color: var(--dust);
+  }
+  .restoring {
+    position: absolute;
+    top: 60px;
+    right: 20px;
+    z-index: 1;
+    width: 300px;
+    max-height: calc(100% - 140px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 10px 14px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    transition: opacity var(--quick) var(--ease), border-color var(--quick) var(--ease);
+  }
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--line-strong);
+  }
+  .card.gone {
+    opacity: 0.4;
+  }
+  .seed {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--bone);
+    opacity: 0.6;
+  }
+  .what {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    color: var(--parchment);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .what:hover .name,
+  .what:focus-visible .name {
+    color: var(--bone);
+  }
+  .what .name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color var(--quick) var(--ease);
+  }
+  .when {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--dust);
+  }
+  .back {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .back:global(.holdable)::before {
+    background: var(--sand-ground);
   }
 
   .caption {

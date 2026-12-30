@@ -7,7 +7,7 @@
 // and past the rim, dust: what settled in the last day.
 
 import { leavingSoon } from './time';
-import type { Life, Mandala, SandGrain } from './types';
+import type { Dust, Life, Mandala, SandGrain } from './types';
 
 export const R = {
   seeds: 44,
@@ -51,6 +51,7 @@ export interface PlacedGrain extends SandGrain, Point {
 export interface PlacedDust extends Point {
   id: string;
   title: string;
+  reason: Dust['reason'];
   at: string;
   settled: number;
   opacity: number;
@@ -151,7 +152,7 @@ export function layout(m: Mandala, now: Date = new Date()): Layout {
 
   const dust: PlacedDust[] = m.dust.map((d) => {
     const p = polar(R.dustIn + d.settled * (R.dustOut - R.dustIn), bearing(d.id + d.title));
-    return { id: d.id, title: d.title, at: d.at, settled: d.settled, x: round(p.x), y: round(p.y), opacity: round(0.75 - 0.45 * d.settled) };
+    return { id: d.id, title: d.title, reason: d.reason, at: d.at, settled: d.settled, x: round(p.x), y: round(p.y), opacity: round(0.75 - 0.45 * d.settled) };
   });
 
   return { seeds, petals, grains, links, dust };
