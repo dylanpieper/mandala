@@ -19,6 +19,7 @@
   import { turn } from '../lib/timer.svelte';
   import { panes, togglePane } from '../lib/panes.svelte';
   import { loadFocus, saveFocus } from '../lib/focus';
+  import { newLife } from '../lib/newlife.svelte';
   import { api, isTauri, onEvent } from '../lib/api';
   import { hold, holdFill } from '../lib/hold';
   import SandFall from '../components/SandFall.svelte';
@@ -282,15 +283,14 @@
     }
   }
 
-  // The lifespan card: for new sand (⌘N, or New note on an empty page), or for
-  // stone returned to sand (dropped on the sand rail, or Return to sand in the
-  // menu, ⌘↵). Nothing is chosen for the person.
-  let choosing = $state<{ kind: 'new' } | { kind: 'return'; rel: string } | null>(null);
+  // The lifespan card: for stone returned to sand (dropped on the sand rail, or
+  // Return to sand in the menu, ⌘↵). A new note takes the default lifespan
+  // (`lib/newlife.svelte.ts`) and needs no card.
+  let choosing = $state<{ rel: string } | null>(null);
   function chose(life: Life) {
     const c = choosing;
     choosing = null;
-    if (c?.kind === 'new') newSand(life);
-    else if (c?.kind === 'return') returnToSand(c.rel, life);
+    if (c) returnToSand(c.rel, life);
   }
   // Focus (⌘\): everything but the note fades. A faded part wakes when the
   // pointer comes to it, and sleeps again once writing goes on. The layout
@@ -577,7 +577,7 @@
 
   // What the menu (☰) and the keys both do (`lib/menu.ts`).
   const actions: Record<MenuAction, () => void> = {
-    new: () => (choosing = { kind: 'new' }),
+    new: () => newSand(newLife.life),
     search: () => (searching = true),
     find: () => {
       if (finding) findBar?.refocus();
@@ -587,7 +587,7 @@
     // Sand is set in stone; stone returns to sand, through the lifespan card.
     keep: () => {
       if (sandNote) keeping = true;
-      else if (stoneNote) choosing = { kind: 'return', rel: stoneNote.rel };
+      else if (stoneNote) choosing = { rel: stoneNote.rel };
     },
     letGo: remove,
     bold: () => editor?.format('bold'),
@@ -719,7 +719,7 @@
 
 <svelte:window onkeydown={onKey} onkeydowncapture={letGoDown} onkeyupcapture={letGoUp} onblur={() => letGoFill.release()} />
 
-{#if choosing}<LifePicker heading={choosing.kind === 'new' ? 'New note' : 'Return to sand'} numbered={choosing.kind === 'new'} onPick={chose} onCancel={() => (choosing = null)} />{/if}
+{#if choosing}<LifePicker heading="Return to sand" onPick={chose} onCancel={() => (choosing = null)} />{/if}
 
 <div class="window" class:ready>
   <div class="chrome bar-wrap" class:faded={faded('bar')} onpointerenter={() => wake('bar')} role="presentation">
@@ -775,7 +775,7 @@
         </article>
       {:else}
         <div class="empty">
-          <button class="pill sand" onclick={() => (choosing = { kind: 'new' })}><Icon name="plus" />New note</button>
+          <button class="pill sand" onclick={() => newSand(newLife.life)}><Icon name="plus" />New note</button>
         </div>
       {/if}
 
@@ -807,7 +807,7 @@
     </main>
 
     <div class="side sand chrome" class:shut={!panes.sand} class:faded={faded('sand')} inert={!panes.sand} onpointerenter={() => wake('sand')} role="presentation">
-      <SandRail sand={overview.sand} {selected} {now} onOpen={open} onNew={newSand} onReturn={(rel) => (choosing = { kind: 'return', rel })} onCombine={startCombine} />
+      <SandRail sand={overview.sand} {selected} {now} onOpen={open} onNew={newSand} onReturn={(rel) => (choosing = { rel })} onCombine={startCombine} />
     </div>
 
     {#if viewing && picture}

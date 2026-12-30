@@ -30,7 +30,7 @@ Where two things are compared (arranging, combining), stone sits left, sand righ
 - At the right: Mandala (⌘M), Search (⌘P), the two pane toggles (stone ⌘[, sand ⌘]), and last the menu (☰).
   - The menu lists every shortcut as an item to click, in three groups: Note, Format and Window (`lib/menu.ts`, `Menu.svelte`).
   - An item runs the same action as its keys. An item that needs an open note is faint until there is one.
-  - Items that make, keep, let go or leave are held, not clicked, each in its color: New note in sand, Set in stone in stone, Let go and Change vault in vermilion.
+  - Items that keep, let go or leave are held, not clicked, each in its color: Set in stone in stone, Let go and Change vault in vermilion.
   - For a stone note, Set in stone becomes Return to sand, held in sand. It opens the lifespan card, as ⌘↵ does.
   - ↑ and ↓ move between items. Esc or a click outside closes it.
 - In a narrow window it gives way in steps.
@@ -63,7 +63,11 @@ Where two things are compared (arranging, combining), stone sits left, sand righ
   - A click turns the hourglass. A faint pause button after the minutes pauses it, and the bells wait.
   - A hold opens its settings: work and rest minutes, volume, and Test.
   - ⌘T turns it even when the rail is hidden or faded.
-- Then **New note**, a sand pill. A click opens a menu of the five lifespans, with none chosen for you; a held press on one makes the note.
+- Then **New note**, a sand pill in two parts.
+  - A click on its main part makes a note with the default lifespan, whose icon it shows. ⌘N, the menu's New note and New note on an empty page do the same.
+  - The chevron opens a menu of the five lifespans. A click on one makes a note with that lifespan.
+  - The menu ends with a **Default** row of the five icons, the default lit in sand. A click sets the default and leaves the menu open.
+  - The default is a breath until one is set. It is this Mac's preference (`lib/newlife.svelte.ts`).
 - The sand rail lists sand soonest to leave first, so it is not reordered by hand.
 - A stone note dropped anywhere on the sand rail returns to sand. While stone is lifted, the rail is tinted sand and says "Drop to return to sand". The lifespan card asks how long it lasts.
 - The rails find the open note, however it was opened (search, a link, the mandala view, a new note). Its row scrolls into view, a closed folder holding it opens, and if it had to be found, it glows once in its rail's color (`lib/reveal.ts`). A hidden or faded rail stays as it is.
@@ -106,9 +110,9 @@ Sheets and cards lie over the page on a dimmed, blurred ground. The page stays a
 - **The combine sheet** (`Combine.svelte`): the two notes, named with a stone and a sand dot; three ways to put them together (Woven, First, Last); and the combined page, each note's lines marked faintly in its dot's color. See `site/docs/combine.md`.
 - **The table picker** (`TablePicker.svelte`): a 6 by 6 grid under the table button. Its top row, in stone, is the header; the rows below, in sand, are the table's rows. It opens in front of the rails and drawers, and moves to stay inside the window (`lib/popover.ts`).
 - **Search** (⌘P) finds notes, and notes let go of in the last day, which it can restore. Each hit has a small tag beside its title: Stone, or Sand with its lifespan icon (`lib/place.ts`); a note outside the mandala has none.
-- **The lifespan card** (`LifePicker.svelte`): the five lifespans, with none chosen.
-  - It opens for a new note (⌘N, or New note on an empty page), and for a stone note returned to sand: dropped on the sand rail, or by Return to sand in the menu (⌘↵).
-  - A held press (or Enter held on the focused one) chooses. For a new note, the number keys 1 to 5 choose too, and each lifespan shows its number. Esc or a click outside cancels.
+- **The lifespan card** (`LifePicker.svelte`): the five lifespans, with none chosen, for stone returned to sand.
+  - It opens for a stone note dropped on the sand rail, and for Return to sand in the menu (⌘↵).
+  - A held press (or Enter held on the focused one) chooses. Esc or a click outside cancels.
 - **The mandala view** (⌘M): stone as a lotus, sand drifting outward, links between notes.
   - Dust past the rim is what was let go today. A touch opens a card with its title, when it left, and its text.
   - Restore there is a hold. Back, Esc or a click outside closes the card.
