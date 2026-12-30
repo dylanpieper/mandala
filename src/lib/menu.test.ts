@@ -5,8 +5,8 @@ const items = MENU.flatMap((g) => g.items);
 const keep = items.find((i) => i.action === 'keep')!;
 
 describe('MENU', () => {
-  it('holds what makes, keeps, lets go or leaves, and nothing else', () => {
-    expect(items.filter((i) => i.hold).map((i) => i.action).sort()).toEqual(['keep', 'letGo', 'new', 'vault']);
+  it('holds what keeps, lets go or leaves, and nothing else', () => {
+    expect(items.filter((i) => i.hold).map((i) => i.action).sort()).toEqual(['keep', 'letGo', 'vault']);
   });
 
   it('lists each action once, with its own keys', () => {

@@ -4,7 +4,7 @@
   import { drag, draggable, droppable, type Lifted } from '../lib/drag.svelte';
   import { leavingSoon, timeLeft, timeShare } from '../lib/time';
   import { LIVES } from '../lib/lives';
-  import { hold } from '../lib/hold';
+  import { newLife, setNewLife } from '../lib/newlife.svelte';
   import Hourglass from './Hourglass.svelte';
   import Icon from './Icon.svelte';
   import LifeMark from './LifeMark.svelte';
@@ -31,10 +31,12 @@
     onCombine: (into: string, dragged: string) => void;
   } = $props();
 
-  // New note: a menu of the five lifespans, with none chosen for you. A held
-  // press on one makes the note.
+  // New note: one click makes a note with the default lifespan, whose icon it
+  // shows. The chevron opens the five lifespans for a note with another one;
+  // the menu's Default row sets the default and leaves the menu open.
   let menu = $state(false);
   let anchor = $state<HTMLElement | undefined>();
+  const chosen = $derived(LIVES.find((l) => l.life === newLife.life) ?? LIVES[0]);
   function pick(life: Life) {
     menu = false;
     onNew(life);
@@ -80,18 +82,33 @@
   </header>
 
   <div class="new" bind:this={anchor}>
-    <button class="pill sand" aria-haspopup="menu" aria-expanded={menu} onclick={() => (menu = !menu)}>
-      <Icon name="plus" />New note<span class="chev" class:open={menu}><Icon name="next" size={14} /></span>
-    </button>
+    <div class="split">
+      <button class="make" aria-label="New {chosen.name.toLowerCase()} note, {chosen.long}" onclick={() => pick(chosen.life)}>
+        <Icon name="plus" />New note<span class="icon" style="color: var(--life-{chosen.tone})"><Icon name={chosen.life} size={14} /></span>
+      </button>
+      <button class="more" aria-label="Other lifespans" aria-haspopup="menu" aria-expanded={menu} onclick={() => (menu = !menu)}>
+        <span class="chev" class:open={menu}><Icon name="next" size={14} /></span>
+      </button>
+    </div>
     {#if menu}
       <div class="menu" role="menu" aria-label="Lifespan for the new note" transition:fly={{ y: -4, duration: 160 }}>
         {#each LIVES as l (l.life)}
-          <button role="menuitem" aria-label="Hold for a new {l.name.toLowerCase()}, {l.long}" use:hold={{ done: () => pick(l.life) }}>
+          <button role="menuitem" aria-label="New {l.name.toLowerCase()} note, {l.long}" onclick={() => pick(l.life)}>
             <span class="icon" style="color: var(--life-{l.tone})"><Icon name={l.life} size={16} /></span>
             <span class="name">{l.name}</span>
             <span class="mono time">{l.time}</span>
           </button>
         {/each}
+        <div class="default" role="group" aria-label="Default lifespan for one click">
+          <span class="mono label">Default</span>
+          <div class="lives">
+            {#each LIVES as l (l.life)}
+              <button class:on={l.life === newLife.life} aria-pressed={l.life === newLife.life} title={l.name} onclick={() => setNewLife(l.life)}>
+                <span class="icon" style="color: var(--life-{l.tone})"><Icon name={l.life} size={16} /></span>
+              </button>
+            {/each}
+          </div>
+        </div>
       </div>
     {/if}
   </div>
@@ -205,14 +222,43 @@
   .new {
     position: relative;
   }
-  .new > .pill {
-    width: 100%;
+  /* One sand pill in two parts: the note, and the chevron for the menu. */
+  .split {
+    display: flex;
     height: 36px;
+    border: 1px solid var(--sand-line);
+    border-radius: var(--pill);
+    background: var(--sand-ground);
+    overflow: hidden;
+  }
+  .split button {
+    border: 0;
+    background: transparent;
+    color: var(--sand);
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
+    gap: 8px;
+    transition: background var(--quick) var(--ease);
+  }
+  .split button:hover,
+  .split button:focus-visible {
+    background: var(--hover);
+    outline: none;
+  }
+  .split .make {
+    flex: 1;
+    padding-left: 10px;
+  }
+  .split .make .icon {
+    display: inline-flex;
+  }
+  .split .more {
+    width: 40px;
+    border-left: 1px solid var(--sand-line);
   }
   .chev {
     display: inline-flex;
-    margin-left: 2px;
     transform: rotate(90deg);
     transition: transform var(--quick) var(--ease);
   }
@@ -252,9 +298,32 @@
     color: var(--bone);
     outline: none;
   }
-  /* The held press fills in sand. */
-  .menu button:global(.holdable)::before {
-    background: var(--sand);
+  /* The Default row: the lifespan one click gives, lit in sand. */
+  .default {
+    margin-top: 4px;
+    padding: 8px 4px 2px;
+    border-top: 1px solid var(--line);
+  }
+  .default .label {
+    display: block;
+    padding: 0 6px 6px;
+    font-size: 11px;
+    color: var(--dust);
+  }
+  .default .lives {
+    display: flex;
+    gap: 4px;
+  }
+  .menu .default button {
+    flex: 1;
+    height: 30px;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid transparent;
+  }
+  .menu .default button.on {
+    border-color: var(--sand-line);
+    background: var(--sand-ground);
   }
   .menu .icon {
     display: inline-flex;

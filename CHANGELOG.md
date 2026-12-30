@@ -4,6 +4,12 @@ All notable changes to Mandala. Versions follow [Semantic Versioning](https://se
 
 ## Unreleased
 
+### The window
+
+- New note makes a note in one click, with a default lifespan that starts as a breath. Its icon shows which one.
+- The chevron beside New note opens the five lifespans for a one-off note. The menu's Default row sets the default.
+- ⌘N and the menu's New note use the default too, so they open no lifespan card.
+
 ## 0.3.0 (2026-11-11)
 
 A preview: quieter, with no opening or closing screens, a menu of every shortcut, source view, and undo that stays with its note.

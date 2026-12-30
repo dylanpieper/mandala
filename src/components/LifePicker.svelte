@@ -1,8 +1,8 @@
 <script lang="ts">
-  // Choose a lifespan: for new sand (⌘N), or for a stone note dropped on the
-  // sand rail. Nothing is chosen at first. A held press (pointer, or Enter on
-  // the focused one), or a number key (1 to 5), chooses one; Esc or a click
-  // outside puts the card away.
+  // Choose a lifespan for stone returned to sand (dropped on the sand rail, or
+  // Return to sand in the menu). Nothing is chosen at first. A held press
+  // (pointer, or Enter on the focused one) chooses one; Esc or a click outside
+  // puts the card away.
   import { onMount } from 'svelte';
   import { fade, fly } from 'svelte/transition';
   import { LIVES } from '../lib/lives';
@@ -10,8 +10,7 @@
   import type { Life } from '../lib/types';
   import Icon from './Icon.svelte';
 
-  // `numbered`: the keys 1 to 5 choose, and each lifespan shows its number (for ⌘N only).
-  let { heading, numbered = false, onPick, onCancel }: { heading: string; numbered?: boolean; onPick: (life: Life) => void; onCancel: () => void } = $props();
+  let { heading, onPick, onCancel }: { heading: string; onPick: (life: Life) => void; onCancel: () => void } = $props();
 
   let card = $state<HTMLElement | undefined>();
   const buttons = () => [...(card?.querySelectorAll<HTMLButtonElement>('button.life') ?? [])];
@@ -23,12 +22,6 @@
       e.preventDefault();
       e.stopPropagation();
       onCancel();
-      return;
-    }
-    const n = Number(e.key);
-    if (numbered && n >= 1 && n <= LIVES.length && !e.metaKey && !e.ctrlKey) {
-      e.preventDefault();
-      onPick(LIVES[n - 1].life);
       return;
     }
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -47,12 +40,11 @@
   <div class="card" bind:this={card} role="dialog" aria-modal="true" aria-label={heading} tabindex="-1" onkeydown={onKey} transition:fly={{ y: 6, duration: 200 }}>
     <h2 class="eyebrow">{heading}</h2>
     <div class="lives">
-      {#each LIVES as l, i (l.life)}
+      {#each LIVES as l (l.life)}
         <button class="life" aria-label="Hold for {l.name}, {l.long}" style="--tone: var(--life-{l.tone})" use:hold={{ done: () => onPick(l.life) }}>
           <span class="icon" style="color: var(--life-{l.tone})"><Icon name={l.life} size={22} /></span>
           <span class="name">{l.name}</span>
           <span class="mono time">{l.time}</span>
-          {#if numbered}<span class="mono num" aria-hidden="true">{i + 1}</span>{/if}
         </button>
       {/each}
     </div>
@@ -125,13 +117,9 @@
   .name {
     font-size: 13px;
   }
-  .time,
-  .num {
+  .time {
     min-height: 14px;
     font-size: 11px;
     color: var(--dust);
-  }
-  .num {
-    opacity: 0.6;
   }
 </style>

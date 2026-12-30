@@ -8,7 +8,7 @@ export interface MenuItem {
   action: MenuAction;
   label: string;
   keys: string;
-  /** Makes, keeps, lets go or leaves: held for a second, in this color, never a click. */
+  /** Keeps, lets go or leaves: held for a second, in this color, never a click. */
   hold?: 'sand' | 'stone' | 'vermilion';
 }
 
@@ -16,7 +16,7 @@ export const MENU: { group: string; items: MenuItem[] }[] = [
   {
     group: 'Note',
     items: [
-      { action: 'new', label: 'New note', keys: key('N'), hold: 'sand' },
+      { action: 'new', label: 'New note', keys: key('N') },
       { action: 'search', label: 'Search', keys: key('P') },
       { action: 'find', label: 'Find in note', keys: key('F') },
       { action: 'draw', label: 'Draw', keys: key('D') },
