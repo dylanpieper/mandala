@@ -4,16 +4,44 @@ All notable changes to Mandala. Versions follow [Semantic Versioning](https://se
 
 ## Unreleased
 
+## 0.4.0 (2026-12-30)
+
+A preview: one click for a new note, a list to restore the day's dust, stone folders and dates, and underline.
+
 ### The window
 
 - New note makes a note in one click, with a default lifespan that starts as a breath. Its icon shows which one.
 - The chevron beside New note opens the five lifespans for a one-off note. The menu's Default row sets the default.
 - ⌘N and the menu's New note use the default too, so they open no lifespan card.
+- For a stone note, the menu's Set in stone reads Return to sand and opens the lifespan card, as ⌘↵ does.
+- Focus mode (`⌘\`) is remembered, even after Mandala closes.
+- The rails' counts show only on hover, in the place of the stone or the grains.
+- The breath icon is a pale stone blue.
+- Fixed: the window buttons sat off the window's lines. They line up at every zoom.
+
+### Stone
+
+- Make, rename, remove and order stone folders in the stone rail. A + makes one, a double-click on its name renames it, the × of an empty folder removes it, and a drag by its name moves it.
+- Every note has a created and an updated date. The calendar in the stone rail's head lists stone by either, newest first, in its folders or in one list.
+- `life.json` names a note's creation time `created`. A vault from 0.3 opens with no step to take.
+
+### The page
+
+- ⌘U underlines, as `<u>text</u>`, which Obsidian also shows.
+- The eraser rubs out the part of a stroke that it crosses. Whole strokes, beside it, lifts every stroke it touches.
+- Fixed: a note opened with the caret of the note before it. It opens with no caret until a click.
+- Fixed: ⌘↵ on a note added a blank line to it.
+- Fixed: the table picker could open cut off, or behind the stone rail.
 
 ### The mandala view
 
 - Restore · N lists the day's dust. The dust glows while the rest of the mandala fades back, and a held ↺ brings a note back.
 - Each note that left shows why, beside its title. A broom means swept, the wind means let go, and a join means combined into another note.
+
+### The site and docs
+
+- Install has the steps to open Mandala while it is not signed, and the home page links to it as How to install.
+- The docs use plainer words, with Summary, Definitions and Session, and fewer colon lead-ins.
 
 ## 0.3.0 (2026-11-11)
 
