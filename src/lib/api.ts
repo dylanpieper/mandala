@@ -75,6 +75,8 @@ export const api = {
   removePicture: (name: string) => call<Settled>('remove_picture', { name }),
   closeVisit: () => call<void>('close_visit'),
   leaveVault: () => call<void>('leave_vault'),
+  /** The page's zoom, so the window's own buttons sit on its lines (`lights.rs`). */
+  placeLights: (zoom: number) => call<void>('place_lights', { zoom }),
 };
 
 export async function chooseFolder(): Promise<string | null> {
