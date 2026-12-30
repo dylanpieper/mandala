@@ -562,10 +562,13 @@
   }
 
   // A restored note opens in the editor; a restored picture just comes back.
-  async function restoreFromMandala(id: string) {
+  // A note restored from the restore list stays in the mandala, so the next
+  // can follow. Gives the note's place, for its dot to fly home to.
+  async function restoreFromMandala(id: string, stay = false): Promise<string> {
     const rel = await api.restore(id);
     await refresh();
-    if (rel.endsWith('.md')) await openFromMandala(rel);
+    if (!stay && rel.endsWith('.md')) await openFromMandala(rel);
+    return rel;
   }
 
   function followLink(target: string) {

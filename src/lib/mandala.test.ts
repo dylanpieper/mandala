@@ -21,7 +21,7 @@ const m: Mandala = {
   ],
   dust: [
     { id: 'a', title: 'a', reason: 'swept', at: '', settled: 0 },
-    { id: 'b', title: 'b', reason: 'swept', at: '', settled: 1 },
+    { id: 'b', title: 'b', reason: 'deleted', at: '', settled: 1 },
   ],
 };
 
@@ -70,5 +70,6 @@ describe('mandala layout', () => {
     expect(dist(fresh)).toBeGreaterThan(R.rim);
     expect(dist(old)).toBeGreaterThan(dist(fresh));
     expect(old.opacity).toBeLessThan(fresh.opacity);
+    expect([fresh.reason, old.reason]).toEqual(['swept', 'deleted']);
   });
 });

@@ -10,6 +10,11 @@ All notable changes to Mandala. Versions follow [Semantic Versioning](https://se
 - The chevron beside New note opens the five lifespans for a one-off note. The menu's Default row sets the default.
 - ⌘N and the menu's New note use the default too, so they open no lifespan card.
 
+### The mandala view
+
+- Restore · N lists the day's dust. The dust glows while the rest of the mandala fades back, and a held ↺ brings a note back.
+- Each note that left shows why, beside its title. A broom means swept, the wind means let go, and a join means combined into another note.
+
 ## 0.3.0 (2026-11-11)
 
 A preview: quieter, with no opening or closing screens, a menu of every shortcut, source view, and undo that stays with its note.
