@@ -8,14 +8,15 @@ export interface Note {
   rel: string;
   title: string;
   place: Place;
-  modified: string;
+  created: string;
+  updated: string;
 }
 
 export interface NoteRef {
   rel: string;
   title: string;
   life: Life | null;
-  written: string | null;
+  created: string | null;
   dissolves: string | null;
 }
 
@@ -119,7 +120,7 @@ export interface SandGrain {
   rel: string;
   title: string;
   life: Life;
-  written: string;
+  created: string;
   dissolves: string | null;
   fraction_left: number;
 }

@@ -4,7 +4,7 @@ use crate::clock::Grain;
 use crate::fsx::{file_stem_for, move_file, rel_of, unique_path, write_atomic};
 use crate::lifespan::{place_of, Life, Place};
 use crate::settle::{Reason, Settled};
-use crate::vault::Vault;
+use crate::vault::{created_estimate, Vault};
 use anyhow::{bail, Context, Result};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -42,7 +42,7 @@ impl Vault {
 
     /// Move a sand note to another lifespan, chosen in Mandala. A shorter one
     /// ends no later than before (`relife`). A longer one is a deliberate gift
-    /// of time: its clock starts over now (`restart`). `written` never changes.
+    /// of time: its clock starts over now (`restart`). `created` never changes.
     pub fn set_life(&self, rel: &str, life: Life, now: DateTime<Utc>) -> Result<String> {
         let Place::Sand(current) = place_of(rel) else { bail!("{rel} is not sand") };
         // The same lifespan, chosen again: its clock starts over, in place.
@@ -76,7 +76,9 @@ impl Vault {
             self.carve(&to, because, now)?;
         }
         let mut clock = self.load_clock()?;
-        clock.grains.remove(rel);
+        if let Some(g) = clock.grains.remove(rel) {
+            self.set_created(&to, g.created)?;
+        }
         self.save_clock(&clock)?;
         self.remember(&to, &self.read(&to)?)?;
         Ok(to)
@@ -90,7 +92,13 @@ impl Vault {
         let to = self.move_into(rel, life.folder())?;
         let mut clock = self.load_clock()?;
         let visit = clock.visit;
-        clock.grains.insert(to.clone(), Grain::new(life, now, visit, None));
+        // It keeps the time it was created; its clock starts over now.
+        let created = match self.take_created(&to)? {
+            Some(at) => at,
+            None => created_estimate(&std::fs::metadata(self.path(&to)?)?, now),
+        };
+        let fresh = Grain::new(life, now, visit, None);
+        clock.grains.insert(to.clone(), Grain { created, started: Some(now), ..fresh });
         self.reconcile(&mut clock, now)?;
         self.save_clock(&clock)?;
         Ok(to)
@@ -124,6 +132,7 @@ impl Vault {
         move_file(&from, &to)?;
         let to = rel_of(self.root(), &to).context("moved outside vault")?;
         self.reorder_moved(rel, &to)?;
+        self.carry_created(rel, &to, true)?;
         Ok(to)
     }
 
@@ -192,12 +201,12 @@ mod tests {
         let g = f.vault.load_clock().unwrap().grains[&sun].clone();
         assert_eq!(g.dissolves, Some(then + Duration::hours(24)));
 
-        // Longer: the clock starts over now; `written` stays.
+        // Longer: the clock starts over now; `created` stays.
         let now = Utc::now();
         let full = f.vault.set_life(&sun, Life::Full, now).unwrap();
         assert_eq!(full, "sand/moon/full/Note.md");
         let g = f.vault.load_clock().unwrap().grains[&full].clone();
-        assert_eq!(g.written, then);
+        assert_eq!(g.created, then);
         assert_eq!(g.started, Some(now));
         assert_eq!(g.dissolves, Some(now + Life::Full.duration().unwrap()));
         assert!(g.fraction_left(now) > 0.99, "a restarted clock is full");

@@ -129,6 +129,7 @@ impl Vault {
             let mut log = fs::OpenOptions::new().create(true).append(true).open(self.dot().join("swept.log"))?;
             writeln!(log, "{}\t{:?}\t{}", s.at.to_rfc3339(), s.reason, s.rel)?;
             fs::remove_dir_all(self.settling_dir().join(&s.id))?;
+            self.forget_created(&s.rel)?;
             gone += 1;
         }
         Ok(gone)

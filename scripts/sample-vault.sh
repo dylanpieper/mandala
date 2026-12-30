@@ -247,4 +247,49 @@ if [[ $large -eq 1 && $arranged -eq 1 ]]; then
   done
 fi
 
+# Stone of every age, for the stone rail's date view: each note was created
+# some time in the last two years (in .mandala/created.json) and last updated
+# since then (the file's time). About a third were updated in the last hours.
+mins_ago() {
+  local minutes="$1" file="$2"
+  if date -v-1M >/dev/null 2>&1; then
+    touch -t "$(date -v-"${minutes}"M +%Y%m%d%H%M)" "$file"
+  else
+    touch -d "-${minutes} minutes" "$file"
+  fi
+}
+utc_mins_ago() {
+  if date -v-1M >/dev/null 2>&1; then
+    date -u -v-"$1"M +%Y-%m-%dT%H:%M:%SZ
+  else
+    date -u -d "-$1 minutes" +%Y-%m-%dT%H:%M:%SZ
+  fi
+}
+if [[ $arranged -eq 1 ]]; then
+  RANDOM=7
+  two_years=$((2 * 365 * 24 * 60))
+  entries=()
+  while IFS= read -r file; do
+    rel="${file#"$dir"/}"
+    created=$(((RANDOM * 32768 + RANDOM) % two_years + 60))
+    if ((RANDOM % 3 == 0)); then
+      cap=$((created < 600 ? created : 600))
+      updated=$((RANDOM % cap))
+    else
+      updated=$(((RANDOM * 32768 + RANDOM) % created))
+    fi
+    mins_ago "$updated" "$file"
+    entries+=("  \"$rel\": \"$(utc_mins_ago "$created")\"")
+  done < <(find "$dir/stone" -name '*.md' | sort)
+  {
+    echo "{"
+    for ((i = 0; i < ${#entries[@]}; i++)); do
+      sep=","
+      ((i == ${#entries[@]} - 1)) && sep=""
+      echo "${entries[i]}$sep"
+    done
+    echo "}"
+  } > "$dir/.mandala/created.json"
+fi
+
 echo "$dir"

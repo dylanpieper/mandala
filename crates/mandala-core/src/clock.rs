@@ -1,9 +1,9 @@
-//! The clock: `.mandala/life.json`, when each grain of sand was written and
+//! The clock: `.mandala/life.json`, when each grain of sand was created and
 //! when it dissolves, plus the visit count.
 //!
 //! The folder decides the lifespan; the clock only remembers times. It is
 //! rebuilt from the vault by `Vault::reconcile`, so losing it costs only the
-//! "written" times of notes whose files no longer carry them.
+//! "created" times of notes whose files no longer carry them.
 
 use crate::fsx::write_atomic;
 use crate::lifespan::Life;
@@ -16,7 +16,9 @@ use std::path::Path;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Grain {
     pub life: Life,
-    pub written: DateTime<Utc>,
+    /// Named `written` in 0.3 and before, so an older `life.json` still reads.
+    #[serde(alias = "written")]
+    pub created: DateTime<Utc>,
     /// `None` for a breath, which leaves at the end of a visit instead.
     pub dissolves: Option<DateTime<Utc>>,
     /// The visit in which Mandala first saw this note.
@@ -25,19 +27,19 @@ pub struct Grain {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ino: Option<u64>,
     /// When the clock last started over (a longer lifespan given in Mandala).
-    /// `None`: it runs from `written`, which always stays the real creation time.
+    /// `None`: it runs from `created`, which always stays the real creation time.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub started: Option<DateTime<Utc>>,
 }
 
 impl Grain {
-    pub fn new(life: Life, written: DateTime<Utc>, seen_visit: u64, ino: Option<u64>) -> Grain {
-        Grain { life, written, dissolves: life.duration().map(|d| written + d), seen_visit, ino, started: None }
+    pub fn new(life: Life, created: DateTime<Utc>, seen_visit: u64, ino: Option<u64>) -> Grain {
+        Grain { life, created, dissolves: life.duration().map(|d| created + d), seen_visit, ino, started: None }
     }
 
     /// Where the clock counts from.
     pub fn start(&self) -> DateTime<Utc> {
-        self.started.unwrap_or(self.written)
+        self.started.unwrap_or(self.created)
     }
 
     /// The same grain under another lifespan, without extending it: the
@@ -109,6 +111,18 @@ mod tests {
 
     fn t(h: i64) -> DateTime<Utc> {
         Utc.with_ymd_and_hms(2026, 10, 31, 6, 0, 0).unwrap() + Duration::hours(h)
+    }
+
+    #[test]
+    fn a_clock_from_0_3_reads_written_as_created() {
+        let g = Grain::new(Life::Sun, t(0), 1, None);
+        let mut clock = Clock::default();
+        clock.grains.insert("sand/sun/a.md".into(), g.clone());
+        let old = serde_json::to_string(&clock).unwrap().replace("\"created\"", "\"written\"");
+        assert!(old.contains("\"written\""));
+        let read: Clock = serde_json::from_str(&old).unwrap();
+        assert_eq!(read.grains["sand/sun/a.md"], g);
+        assert!(serde_json::to_string(&read).unwrap().contains("\"created\""));
     }
 
     #[test]

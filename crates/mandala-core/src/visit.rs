@@ -18,7 +18,7 @@ pub struct NoteRef {
     pub rel: String,
     pub title: String,
     pub life: Option<Life>,
-    pub written: Option<DateTime<Utc>>,
+    pub created: Option<DateTime<Utc>>,
     pub dissolves: Option<DateTime<Utc>>,
 }
 

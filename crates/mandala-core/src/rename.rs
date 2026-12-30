@@ -261,7 +261,7 @@ impl Vault {
             }
             // Changed in the last minute, and not by Mandala (its own saves are
             // what it last saw): an edit from elsewhere, perhaps still syncing.
-            if now - n.modified < Duration::seconds(BUSY_SECONDS) && fs::read_to_string(self.base_path(&n.rel)).ok().as_deref() != Some(text.as_str()) {
+            if now - n.updated < Duration::seconds(BUSY_SECONDS) && fs::read_to_string(self.base_path(&n.rel)).ok().as_deref() != Some(text.as_str()) {
                 return Ok(Some(Held::Busy(n.rel)));
             }
             if links.iter().any(|l| points_at(l, rel) && others.iter().any(|o| points_at(l, o))) {
@@ -319,6 +319,7 @@ impl Vault {
         }
         rel_of(self.root(), &to_path).context("renamed outside vault")?;
         self.reorder_moved(rel, &to)?;
+        self.carry_created(rel, &to, true)?;
         self.carry_carving(rel, &to)?;
         self.remember(&to, &self.read(&to)?)?;
         let linked = self.relink_all(rel, &to)?;
@@ -351,6 +352,7 @@ impl Vault {
         let j: Journal = serde_json::from_slice(&bytes)?;
         if Path::new(&self.path(&j.to)?).exists() {
             self.reorder_moved(&j.from, &j.to)?;
+            self.carry_created(&j.from, &j.to, false)?;
             self.carry_carving(&j.from, &j.to)?;
             self.relink_all(&j.from, &j.to)?;
         }
@@ -528,7 +530,7 @@ mod tests {
 
         f.vault.rename_note("sand/moon/full/Seed.md", "Sprout").unwrap();
         let after = f.vault.refresh(now).unwrap().grains["sand/moon/full/Sprout.md"].clone();
-        assert_eq!(after.written, before.written);
+        assert_eq!(after.created, before.created);
         assert_eq!(after.dissolves, before.dissolves);
 
         f.vault.rename_note("stone/Kept.md", "Held").unwrap();

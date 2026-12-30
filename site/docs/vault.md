@@ -20,6 +20,7 @@ Read this before changing anything in `crates/mandala-core`.
     carved.json                  why each stone note is kept: { path: { text, at, ino } } (`carve.rs`)
     order.json                   the stone rail's order, set by dragging: a list of paths (`order.rs`)
     folder-order.json            the order of stone's folders, set by dragging: a list of names (`order.rs`)
+    created.json                 when each stone note was created: { path: time } (`created.rs`)
     swept.log                    after a day: time, reason, path. No text from the note.
 
 <state folder>/                  macOS: ~/Library/Application Support/app.mandala.notes/
@@ -44,7 +45,7 @@ Obsidian hides folders that start with a dot, so `.mandala/` (and with it settli
   "grains": {
     "sand/sun/Morning pages.md": {
       "life": "sun",
-      "written": "2026-10-31T06:12:00Z",
+      "created": "2026-10-31T06:12:00Z",
       "dissolves": "2026-11-01T06:12:00Z",
       "seen_visit": 12,
       "ino": 8812734
@@ -54,7 +55,7 @@ Obsidian hides folders that start with a dot, so `.mandala/` (and with it settli
 ```
 
 - `Vault::reconcile` rebuilds `grains` from the files. Call `Vault::refresh` whenever the watcher fires.
-  - New sand gets `written` from the file's times.
+  - New sand gets `created` from the file's times.
   - Moved sand keeps its clock (followed by inode).
   - Gone sand is forgotten.
 - `set_life` is a choice made in Mandala.
@@ -62,7 +63,8 @@ Obsidian hides folders that start with a dot, so `.mandala/` (and with it settli
   - A longer one starts the clock over now (`restart`, which sets `started`).
   - The same one starts the clock over too, and the note does not move.
 - A move made in Obsidian goes through `reconcile` and `relife`, so it never extends.
-- `written` is always the real creation time. The clock counts from `started` when it is set.
+- `created` is always the real creation time, also after a return from stone. The clock counts from `started` when it is set.
+  A `life.json` from 0.3 or before names it `written`, and it reads as `created`.
 - `life` always equals the folder. `dissolves` is the clock start plus the duration.
   A folder change outside a choice in Mandala goes through `Grain::relife`, so `dissolves` can only get earlier.
 - `arrive` begins a visit, before any note is written in it.
@@ -76,6 +78,18 @@ Obsidian hides folders that start with a dot, so `.mandala/` (and with it settli
 - `seen_visit` is what makes breaths work. A breath leaves at the close of the visit in which it was first seen.
   If that visit never closed (a crash), the breath settles at the next arrival.
 
+## Created and updated times
+
+Each stone and `Elsewhere` note in the overview (`Note`) has `created` and `updated`. The stone rail's date view shows them. Each sand item (`NoteRef`) has its grain's `created`.
+
+- `updated` is the file's modification time.
+- A note set in stone brings its grain's `created` to `created.json`.
+  - A move or rename carries it, as `order.json` does. A note moved onto a path takes no time left there by another note.
+  - A return to sand takes it back into the clock, and the clock counts from `started`.
+  - A note let go for good (`purge`) takes its time with it.
+- A stone note that Mandala never saw as sand falls back to its file's times (`created_estimate`).
+  So does a note restored under another name.
+
 ## Traps
 
 - **Files kept only in the cloud.** Mandala does not handle them.
@@ -83,7 +97,7 @@ Obsidian hides folders that start with a dot, so `.mandala/` (and with it settli
   One older placeholder form, `.<name>.md.icloud`, is a dot file, so `notes()` skips it.
   `pending_downloads()` counts these placeholders, and arrival waits for zero.
 - **Creation times lie.** A sync tool may set a downloaded file's creation time to the download time.
-  `written` is the earliest of creation and modification.
+  `created` is the earliest of creation and modification.
 - **Copy naming.** Sync tools name their copies in many ways.
   `copy_of` knows them by name start and shared text (`site/docs/combine.md`).
   Mandala never names a file `Name 2.md` itself (`fsx::unique_path` uses `Name (1).md`), so its own files never look like copies.
@@ -144,7 +158,7 @@ A note's file name follows its first heading, while the two agree.
   A change of case only goes through a passing name, for disks that ignore case.
 - `rename_note` writes `renaming.json` in the state folder first. Then it:
   - renames in the same folder (the inode stays, so the clock follows),
-  - carries the carving and the place in `order.json`,
+  - carries the carving, the place in `order.json` and the time in `created.json`,
   - remembers the new text,
   - rewrites links.
 - `finish_renames` at open finishes a rename that stopped part-way.

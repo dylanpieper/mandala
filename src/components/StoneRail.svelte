@@ -6,6 +6,8 @@
   import type { Note } from '../lib/types';
   import { reveal } from '../lib/reveal';
   import { untrack } from 'svelte';
+  import { byDate, loadDates, loadFolders, saveDates, saveFolders, type DateView } from '../lib/dates';
+  import { fullDate, shortDate } from '../lib/time';
 
   let {
     notes,
@@ -56,22 +58,38 @@
       onto: target !== null,
       drop: (item: Lifted, { after, onto }: DropInfo) => {
         if (onto && target) onCombine(target, item.rel);
-        else if (item.kind === 'stone') onPlace(item.rel, folder, target, after);
+        // Sorted by date, the hand order is hidden: a drop only moves a note to another folder.
+        // With the folders hidden, there is no folder to move it to.
+        else if (item.kind === 'stone' && flat) return;
+        else if (item.kind === 'stone' && dates !== 'off') {
+          if (groupOf(item.rel) !== folder) onPlace(item.rel, folder, null, false);
+        } else if (item.kind === 'stone') onPlace(item.rel, folder, target, after);
         else onKeepInto(item.rel, folder);
       },
     };
   }
 
+  // The date view: off, or newest first by Created or Updated in each folder.
+  let dates = $state<DateView>(loadDates());
+  $effect(() => saveDates(dates));
+  // In the date view, the folders stay unless the person hides them: then every note is in one list.
+  let foldersShown = $state(loadFolders());
+  $effect(() => saveFolders(foldersShown));
+  const flat = $derived(dates !== 'off' && !foldersShown);
+  const DATE_LABEL = { created: 'Created', updated: 'Updated' } as const;
+
   // Grouped by the first folder under stone/.
-  const groups = $derived.by(() => {
+  const groups = $derived.by((): [string, Note[]][] => {
+    if (flat) return [['', byDate(notes, dates)]];
     const map = new Map<string, Note[]>(folders.map((f) => [f, []]));
-    for (const n of notes) {
+    for (const n of byDate(notes, dates)) {
       const parts = n.rel.split('/');
       const group = parts.length > 2 ? parts[1] : '';
       map.set(group, [...(map.get(group) ?? []), n]);
     }
-    // Folders in the order given (the person's own, then by name); loose notes last.
-    return [...map.entries()].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : 0));
+    // Folders in the order given (the person's own, then by name), or by name in
+    // the date view; loose notes last.
+    return [...map.entries()].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : dates === 'off' ? 0 : a.localeCompare(b)));
   });
 
   // Folders the person closed. A preference of this Mac's window, not of the
@@ -192,12 +210,23 @@
     <div class="end">
       <span class="mono count">{notes.length} kept</span>
       <button class="all" aria-label="New folder" title="New folder" onmousedown={(e) => e.preventDefault()} onclick={startNaming}><Icon name="plus" size={15} /></button>
+      <button class="all" class:on={dates !== 'off'} aria-label="Sort by date" aria-pressed={dates !== 'off'} title={dates === 'off' ? 'Sort by date' : 'Back to your order'} onclick={() => (dates = dates === 'off' ? 'created' : 'off')}><Icon name="calendar" size={15} /></button>
       {#if named.length}
         <button class="all" aria-label="Collapse all folders" title="Collapse all" disabled={allClosed} onclick={() => (closed = [...named])}><Icon name="collapse" size={15} /></button>
         <button class="all" aria-label="Expand all folders" title="Expand all" disabled={noneClosed} onclick={() => (closed = [])}><Icon name="expand" size={15} /></button>
       {/if}
     </div>
   </header>
+  {#if dates !== 'off'}
+    <div class="view" transition:slide={{ duration: 160 }}>
+      <div class="by" role="radiogroup" aria-label="Sort by">
+        {#each ['created', 'updated'] as const as v}
+          <button class="mono" class:on={dates === v} role="radio" aria-checked={dates === v} onclick={() => (dates = v)}>{DATE_LABEL[v]}</button>
+        {/each}
+      </div>
+      <button class="mono folders" class:on={foldersShown} aria-pressed={foldersShown} title={foldersShown ? 'Hide the folders: every note in one list' : 'Show the folders'} onclick={() => (foldersShown = !foldersShown)}>Folders</button>
+    </div>
+  {/if}
   <div class="groups">
     {#if naming}
       <div class="naming" transition:slide={{ duration: 160 }}>
@@ -221,7 +250,7 @@
             </div>
           {:else}
             <h3>
-              <button class="folder" class:removable={empty.includes(group)} class:on={isClosed(group) && items.some((n) => n.rel === selected)} aria-expanded={!isClosed(group)} title="Double-click to rename" use:draggable={{ rel: group, title: group, kind: 'folder' }} onclick={(e) => e.detail < 2 && toggle(group)} ondblclick={() => startRename(group)}>
+              <button class="folder" class:removable={empty.includes(group)} class:on={isClosed(group) && items.some((n) => n.rel === selected)} aria-expanded={!isClosed(group)} title="Double-click to rename" use:draggable={dates === 'off' ? { rel: group, title: group, kind: 'folder' } : null} onclick={(e) => e.detail < 2 && toggle(group)} ondblclick={() => startRename(group)}>
                 <span class="chev" class:shut={isClosed(group)}><Icon name="chevron" size={14} /></span>
                 <span class="fname">{group}</span>
                 {#if isClosed(group) && !empty.includes(group)}<span class="mono n" transition:slide={{ axis: 'x', duration: 160 }}>{items.length}</span>{/if}
@@ -243,7 +272,9 @@
                 animate:flip={{ duration: 260 }}
                 use:draggable={{ rel: n.rel, title: n.title, kind: 'stone' }}
                 use:droppable={{ ...dropIn(groupOf(n.rel), n.rel), list: true }}
-                onclick={() => onOpen(n.rel)}>{n.title}</button
+                title={dates === 'off' ? undefined : `${DATE_LABEL[dates]} ${fullDate(n[dates])}`}
+                onclick={() => onOpen(n.rel)}
+                ><span class="ntitle">{n.title}</span>{#if dates !== 'off'}<span class="mono when">{shortDate(n[dates])}</span>{/if}</button
               >
             {/each}
           </div>
@@ -446,6 +477,54 @@
     padding: 6px 8px 6px 22px;
     border-radius: 6px;
     transition: background var(--quick) var(--ease);
+  }
+  .note {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .ntitle {
+    flex: 1;
+    min-width: 0;
+  }
+  .when {
+    flex: none;
+    font-size: 11px;
+    color: var(--dust);
+  }
+  .note.on .when {
+    color: var(--stone);
+  }
+  .all.on {
+    color: var(--stone);
+  }
+  .view,
+  .by {
+    display: flex;
+    gap: 4px;
+  }
+  .view {
+    margin-top: -6px;
+  }
+  .view button {
+    padding: 2px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 11px;
+    color: var(--dust);
+    transition: background var(--quick) var(--ease), color var(--quick) var(--ease);
+  }
+  .view button:hover {
+    background: var(--hover);
+    color: var(--bone);
+  }
+  .view button.on {
+    background: var(--stone-ground);
+    color: var(--stone);
+  }
+  .view .folders {
+    margin-left: auto;
   }
   .note.loose {
     padding-left: 8px;

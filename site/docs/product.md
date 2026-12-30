@@ -33,7 +33,7 @@ Mandala is a minimalist markdown notes app built around impermanence. It is Obsi
 | A half moon | 14.8 days | `sand/moon/half/` |
 | A full moon | 29.5 days (one synodic month) | `sand/moon/full/` |
 
-- Timed lifespans count from when the note was **written**, not from when Mandala first saw it. A note written on the phone on Monday is a Monday note.
+- Timed lifespans count from when the note was **created**, not from when Mandala first saw it. A note written on the phone on Monday is a Monday note.
 - A breath has no clock.
   - Written in Mandala, it leaves when you close.
   - Written on the phone, it leaves when your next visit ends.

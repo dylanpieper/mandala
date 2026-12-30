@@ -32,7 +32,9 @@ pub struct Note {
     pub rel: String,
     pub title: String,
     pub place: Place,
-    pub modified: DateTime<Utc>,
+    /// For stone, from `created.json` once `date_notes` has run; else the file's own time.
+    pub created: DateTime<Utc>,
+    pub updated: DateTime<Utc>,
 }
 
 impl Vault {
@@ -228,8 +230,10 @@ impl Vault {
                 continue;
             }
             let rel = rel_of(&self.root, entry.path()).context("note outside vault")?;
-            let modified = entry.metadata()?.modified()?.into();
-            notes.push(Note { title: title_of(&rel), place: place_of(&rel), modified, rel });
+            let meta = entry.metadata()?;
+            let updated = meta.modified()?.into();
+            let created = created_estimate(&meta, Utc::now());
+            notes.push(Note { title: title_of(&rel), place: place_of(&rel), created, updated, rel });
         }
         notes.sort_by(|a, b| a.rel.cmp(&b.rel));
         Ok(notes)
@@ -259,7 +263,7 @@ impl Vault {
     }
 
     /// Bring the clock up to date with the sand on disk: new notes get a
-    /// "written" time, moved notes keep theirs (followed by inode), and notes
+    /// "created" time, moved notes keep theirs (followed by inode), and notes
     /// that are gone are forgotten.
     pub fn reconcile(&self, clock: &mut Clock, now: DateTime<Utc>) -> Result<()> {
         let old = std::mem::take(&mut clock.grains);
@@ -276,7 +280,7 @@ impl Vault {
                 // A sync copy of sand keeps its note's clock: no extra life.
                 (None, None) => match self.copy_of(&note.rel)?.and_then(|o| old.get(&o)) {
                     Some(g) => g.relife(life),
-                    None => Grain::new(life, written_estimate(&meta, now), clock.visit, ino),
+                    None => Grain::new(life, created_estimate(&meta, now), clock.visit, ino),
                 },
             };
             grain.ino = ino;
@@ -301,10 +305,10 @@ fn is_empty_folder(path: &Path) -> Result<bool> {
     Ok(true)
 }
 
-/// When a note was written, as best the file can say. iCloud may set the
+/// When a note was created, as best the file can say. iCloud may set the
 /// creation time to when it downloaded the file, so the earliest of creation
 /// and modification wins.
-fn written_estimate(meta: &fs::Metadata, now: DateTime<Utc>) -> DateTime<Utc> {
+pub(crate) fn created_estimate(meta: &fs::Metadata, now: DateTime<Utc>) -> DateTime<Utc> {
     let mut t = now;
     if let Ok(c) = meta.created() {
         t = t.min(c.into());
@@ -414,7 +418,7 @@ mod tests {
         assert_eq!(clock.grains.len(), 1);
         let g = &clock.grains["sand/sun/a.md"];
         assert_eq!(g.life, Life::Sun);
-        assert!(g.written <= Utc::now());
+        assert!(g.created <= Utc::now());
 
         fs::remove_file(f.vault.path("sand/sun/a.md").unwrap()).unwrap();
         f.vault.reconcile(&mut clock, later(1)).unwrap();
@@ -585,7 +589,7 @@ mod tests {
         f.vault.reconcile(&mut clock, Utc::now()).unwrap();
         let after = &clock.grains["sand/moon/full/a.md"];
         assert_eq!(after.life, Life::Full);
-        assert_eq!(after.written, before.written);
+        assert_eq!(after.created, before.created);
         assert_eq!(after.dissolves, before.dissolves, "a move can shorten a lifespan, never extend it");
     }
 }

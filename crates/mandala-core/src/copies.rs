@@ -138,7 +138,7 @@ mod tests {
         put(&f.vault, "sand/sun/Idea 2.md", &PLAN.replace("Sit.", "Sit long."));
         let clock = f.vault.refresh(Utc::now()).unwrap();
         let copy = &clock.grains["sand/sun/Idea 2.md"];
-        assert_eq!(copy.written, before.written, "no fresh start for a copy");
+        assert_eq!(copy.created, before.created, "no fresh start for a copy");
         assert_eq!(copy.dissolves, before.dissolves, "no extra life");
     }
 }

@@ -49,6 +49,12 @@ Where two things are compared (arranging, combining), stone sits left, sand righ
 - An empty folder shows a faint × where a closed folder shows its count. A click removes the folder.
   - The × is full while its row is hovered.
   - A folder with anything in it, such as a note, a picture or an iCloud placeholder, has no ×. Finder's `.DS_Store` does not count.
+- The calendar in the stone rail's head turns on the date view. It is off by default.
+  - Created and Updated show under the head. Inside each folder, the newest note comes first.
+  - Folders, at the end of that row, keeps the folders by default. Turned off, every note is in one list by date.
+  - The day sits beside each note as "2026-10-01". The hover adds the time: "2026-10-01 09:05".
+  - While it is on, a drag only moves a note to another folder or combines it. With the folders hidden, a drag only combines.
+  - The hand order comes back when the view is off. The view and the Folders choice are kept in localStorage.
 - The sand rail's head: the hourglass (`Hourglass.svelte`), the drifting count, and the rail's name.
   - A click turns the hourglass. A faint pause button after the minutes pauses it, and the bells wait.
   - A hold opens its settings: work and rest minutes, volume, and Test.
@@ -107,7 +113,8 @@ Sheets and cards lie over the page on a dimmed, blurred ground. The page stays a
 
 - **The pill** is the only button: rounded, an icon before its word.
   - Variants: plain, `.stone` (keeping), `.sand` (sand actions, restoring), `.large` (one primary action on a screen).
-  - Icon-only controls (the paintbrush, the pane toggles) are the one exception, each with a label.
+  - Icon-only controls (the paintbrush, the pane toggles) are one exception, each with a label.
+  - The rails' rows and choices are the other exception. A folder row, a note row, and the date view's Created, Updated and Folders are plain text in the rail's own type.
 - **Icons** are stroke SVGs at 16 units, in `Icon.svelte`. Never emoji.
 - **Hold to act.** What keeps or lets go of a note is a press held for one second (`use:hold`).
   - The control fills from the left in its own color, and drains back if let go early. A plain click does nothing.
