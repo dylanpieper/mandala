@@ -1,15 +1,15 @@
 # Copies and combining
 
-Two notes become one only when the person chooses: hold one note on another, and drop it.
+Two notes become one only when the person chooses to hold one note on another and drop it.
 Until then, copies that sync tools make are plain notes.
 
 ## Sync copies (`copies.rs`)
 
 When a note changes on two devices before sync catches up, the sync tool keeps both.
 It names the copy its own way (`Note 2.md`, `Note (conflicted copy).md`).
-A copy is a plain note: combine it with its note (below), or let it go.
+A copy is a plain note. Combine it with its note (below), or let it go.
 
-A copy of sand gets no extra life: `reconcile` gives it its note's clock (`Grain::relife`).
+A copy of sand gets no extra life, because `reconcile` gives it its note's clock (`Grain::relife`).
 
 `copy_of(rel)` counts a note as a copy when all of these are true:
 
@@ -18,7 +18,7 @@ A copy of sand gets no extra life: `reconcile` gives it its note's clock (`Grain
 - its name starts with that note's name, then a space, `(`, `.`, `-` or `_`;
 - it shares at least half its lines (`SHARED`).
 
-What Mandala knows of a note is its base: the last version it saw.
+What Mandala knows of a note is its base, the last version it saw.
 Mandala saves the base at each arrival and each save, in `base/` in the state folder.
 The state folder is outside the vault, so the base never syncs.
 
@@ -41,4 +41,4 @@ The state folder is outside the vault, so the base never syncs.
 5. **Cancel** or Esc changes nothing.
 
 `weave` lines the notes up by their longest common run of lines.
-Above `MAX_CELLS` line pairs, it skips the lining-up: the note dropped on, then the dragged note's lines that it does not already have.
+Above `MAX_CELLS` line pairs, it skips the lining-up and gives the note dropped on, then the dragged note's lines that it does not already have.

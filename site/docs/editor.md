@@ -40,7 +40,7 @@ On the line being edited, a click places the caret. Use ⌘-click there to follo
 
 - Source view shows the raw markdown, every mark on every line, in the note's own font. Tables and pictures show as text.
 - The title stays in its own field.
-- The view belongs to the window, not to the note: another note opens in the same view.
+- The view belongs to the window, not to the note, so another note opens in the same view.
 - Each launch starts in live preview. The view is not saved.
 - Live preview and the drawn tables sit in one compartment (`preview` in `setup.ts`). Source view takes them out; the highlighting stays.
 - CodeMirror's own ⌘/ (comment) is left out.
@@ -64,11 +64,11 @@ This includes typing, formatting, lists, tables and embeds.
   - When its text changed elsewhere meanwhile, the note opens with no history.
   - A rename takes the history with it (`rekey`).
 - ⌘Z never reaches another note.
-- History is CodeMirror's (`@codemirror/commands` 6.11.1): at least 100 steps, and typing within 500 ms is one step.
+- History is CodeMirror's (`@codemirror/commands` 6.11.1), with at least 100 steps. Typing within 500 ms is one step.
 - History is kept only in memory. It does not survive closing Mandala.
 - The title field has the system's own undo.
 
-What can be undone outside the editor is in `site/docs/product.md`: a rename has Undo in its message, and a note let go or swept can be restored for 24 hours.
+What can be undone outside the editor is in `site/docs/product.md`. A rename has Undo in its message, and a note let go or swept can be restored for 24 hours.
 
 ## The title (`lib/title.ts`)
 
@@ -102,12 +102,12 @@ Keys in the title:
 
 ## Tables (`tables.ts`)
 
-A table is always drawn as a table, with each column's alignment. It is edited as a table: each cell is typed in, and the markdown is written back at every change.
+A table is always drawn as a table, with each column's alignment. It is edited as a table. Each cell is typed in, and the markdown is written back at every change.
 
 - The widget updates its cells in place (`updateDOM`), so the cell being typed in keeps the caret.
 - A table is a block widget, so it comes from a state field, not the live-preview plugin.
 - A faint "+" at the right adds a column. One below the table adds a row.
-- A small sand × takes out a row or a column. Only the row and the column under the pointer, or with the caret, show one: at the row's left, and above the column. They move with the arrow keys. The header row and a table's last column have none.
+- A small sand × takes out a row or a column. Only the row and the column under the pointer, or with the caret, show one, at the row's left and above the column. They move with the arrow keys. The header row and a table's last column have none.
 - Cells hold plain text.
 
 Keys in a table:
@@ -153,7 +153,7 @@ As in other markdown editors: ⌘B bold, ⌘I italic, ⌘U underline, ⌘E code,
   - ⌘I on a bold word makes it bold italic.
   - ⌘I on a bold-italic word takes the italic off.
 - ⌘K wraps the selection in `[[ ]]`. With no selection, it puts in `[[]]` and opens the list of note titles.
-- Pressed again at the end of the formatted text, a key ends it: the caret hops past the closing marks.
+- Pressed again at the end of the formatted text, a key ends it, and the caret hops past the closing marks.
 - → steps over a whole closing mark at once (← over an opening one), so leaving bold takes one press. Only marks the syntax tree knows count.
 - These keys come before CodeMirror's own.
   - Its ⌘[ and ⌘] (indent) and ⌘I (select syntax) are left out, because the rails and italic use them.
@@ -210,7 +210,7 @@ Numbers:
 - A picture embed off the caret's line is replaced by the picture.
 - Pictures come from the core as raw bytes (`picture` command) and are kept as blob URLs (`pictureUrl` in `api.ts`).
 - A web address is never fetched. It stays as text.
-- Paste or drop an image: the core saves it in the attachment folder (`attach.rs`) as `Pasted <date> <time>.png`. The note gets `![[name]]` on a line of its own.
+- Paste or drop an image, and the core saves it in the attachment folder (`attach.rs`) as `Pasted <date> <time>.png`. The note gets `![[name]]` on a line of its own.
 - Every embed, pasted or drawn, is a block of its own (`placeBlock`).
   - A blank line goes before it and after it, so it never joins a paragraph or a table. A line right under a table reads as a row.
   - A caret inside a table moves to after the table.

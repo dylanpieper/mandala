@@ -7,7 +7,7 @@ Mandala should feel like that:
 
 - Patient while you write.
 - Honest that things end.
-- Deliberate at the few decisions that matter: keeping and letting go.
+- Deliberate at the few decisions that matter, keeping and letting go.
 
 Mandala has one theme, and it is dark. This is a choice, not a gap.
 A dark page is calm and easy on the eyes over a long sitting.
@@ -15,7 +15,7 @@ Nothing bright pulls at you, and the words are what glows.
 
 ## The window
 
-Inner mirrors outer: stone on the left, sand on the right, the page between.
+Inner mirrors outer, with stone on the left, sand on the right and the page between.
 Where two things are compared (arranging, combining), stone sits left, sand right, the result in the middle.
 
 ### The title bar
@@ -37,7 +37,7 @@ Where two things are compared (arranging, combining), stone sits left, sand righ
   - Below 1100 px the shortcut labels hide; the menu still lists them.
   - Below 900 px the note's folders hide.
   - When the vault's name no longer fits beside the actions, it fades.
-- Off a Mac the system keeps its own title bar, so no room is kept for window buttons (`html[data-os]`). There is no menu bar there: the window handles every shortcut.
+- Off a Mac the system keeps its own title bar, so no room is kept for window buttons (`html[data-os]`). There is no menu bar there, so the window handles every shortcut.
 
 ### The rails
 
@@ -122,10 +122,10 @@ Sheets and cards lie over the page on a dimmed, blurred ground. The page stays a
 - **Icons** are stroke SVGs at 16 units, in `Icon.svelte`. Never emoji.
 - **Hold to act.** What keeps or lets go of a note is a press held for one second (`use:hold`).
   - The control fills from the left in its own color, and drains back if let go early. A plain click does nothing.
-  - The one other use of a hold: the second action of a control whose click already acts (the hourglass's settings).
+  - A hold has one other use, the second action of a control whose click already acts (the hourglass's settings).
   - Keys can hold too: ⌥⌘⌫ held lets go of the open note (`LetGoHold.svelte`). A card names the note and fills while the keys are held; released early, it drains. Both fills use `holdFill` (`lib/hold.ts`).
   - A control that only moves on, such as Continue, is a plain click.
-- **Keeping** is the longest hold: one second opens the keep card, then three seconds on its ring.
+- **Keeping** is the longest hold. One second opens the keep card, then three seconds on its ring.
   - The note's rune (`lib/rune.ts`, from the reason or else the name) glows in as the ring fills.
   - Full, a solid stroke paints the rune on from left to right, and it sets with a swell of light. The same rune marks the carving.
   - Strokes are never drawn as growing dashes: a round cap on a zero-length dash draws a stray dot.
@@ -135,13 +135,13 @@ Sheets and cards lie over the page on a dimmed, blurred ground. The page stays a
     A line shows where it lands. A new folder comes first, and a folder never placed comes after the placed ones, by name.
   - Stone onto the sand rail returns it to sand, once a lifespan is chosen.
   - Sand onto the stone rail opens the keep card with that folder chosen.
-  - Rest a note on another for half a second and it glows: drop it there to combine the two.
+  - Rest a note on another for half a second and it glows. Drop it there to combine the two.
   - The lifted note dims, a line shows where it lands, and lists move with `animate:flip`.
 
 ## Motion
 
 Everything that appears, goes, opens or moves does so over a moment. A jump is a bug.
-Use the tokens: `--quick` (160 ms) for hovers, `--settle` (420 ms) for arrivals, `--breath` (4 s) for the mandala view's breathing. `--ease` runs into place and stops, with no crawl at the end.
+Use the tokens `--quick` (160 ms) for hovers, `--settle` (420 ms) for arrivals, `--breath` (4 s) for the mandala view's breathing. `--ease` runs into place and stops, with no crawl at the end.
 With `prefers-reduced-motion`, the tokens become 1 ms.
 
 | Moment | Motion |
@@ -174,7 +174,7 @@ The rails get no sand when a note crumbles. In the app's WebKit, a row in a scro
 
 - No new color without a reason written here. No text below `--dust`.
 - Cards are `--raised` with a `--line` border and a 14 to 16 px radius.
-- Scrollbars are thin: a `--line` thumb, no track, `--line-strong` on hover.
+- Scrollbars are thin, with a `--line` thumb, no track, and `--line-strong` on hover.
 
 ## Type
 
@@ -186,9 +186,9 @@ The rails get no sand when a note crumbles. In the app's WebKit, a row in a scro
 
 ## Marks
 
-- **The glyph** (a circle, four petals, a centre) is Mandala's mark inside the window: the choose screen, the title bar, the mandala view.
-- **Lifespans** show as icons (`LifeMark.svelte`): a breath is a blue wisp, a sun is gold, a moon is its phase in pale gray. A breath shows "Ephemeral", not a time.
-- **The logo** (`docs/logo.svg`, `docs/logo.gif`, and the app icon's `src-tauri/icons/source.svg`) is the mandala view in small: a stone lotus, sand drifting out with one grain in vermilion, the rim and its ticks. `scripts/logo.mjs` draws them all.
+- **The glyph** (a circle, four petals, a centre) is Mandala's mark inside the window, on the choose screen, the title bar and the mandala view.
+- **Lifespans** show as icons (`LifeMark.svelte`). A breath is a blue wisp, a sun is gold, a moon is its phase in pale gray. A breath shows "Ephemeral", not a time.
+- **The logo** (`docs/logo.svg`, `docs/logo.gif`, and the app icon's `src-tauri/icons/source.svg`) is the mandala view in small, with a stone lotus, sand drifting out with one grain in vermilion, the rim and its ticks. `scripts/logo.mjs` draws them all.
 
 ## Accessibility
 
@@ -199,5 +199,5 @@ The rails get no sand when a note crumbles. In the app's WebKit, a row in a scro
 
 ## Words
 
-Few, plain, and in Mandala's voice: sand, stone, a sun, let go, keep, settle.
+Few and plain, in Mandala's voice of sand, stone, a sun, let go, keep and settle.
 Never "trash", "archive", "expire" or "TTL". Say what to do once.

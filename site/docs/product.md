@@ -48,7 +48,7 @@ While Mandala is closed, nothing happens to notes. Opening is when time catches 
 
 - **Opening** waits until sync has brought every note down, so nothing is swept from an old view. This is usually instant; a small turning glyph shows only if it is not.
 - Then the sand that ran out while Mandala was closed settles.
-- If notes left since your last session, one message at the foot of the page says how many, for eight seconds: "3 notes left while you were away". **Restore** brings all of them back. Search (⌘P) restores one at a time.
+- If notes left since your last session, one message at the foot of the page says how many for eight seconds, as "3 notes left while you were away". **Restore** brings all of them back. Search (⌘P) restores one at a time.
 - **Closing** (window close or ⌘Q) saves, then quits. Breaths settle as Mandala closes, and the next opening names them in its message.
 
 ## Install
@@ -82,8 +82,8 @@ You never have to think about file names. Write. A note's title is in a first-le
 
 - The title is the note's first `# heading`. A heading typed lower in the note is just a heading in the note.
 - Clear the title and the file keeps its name, which shows faintly in its place. Nothing is ever called "Untitled".
-- Every link to the note follows it, as in Obsidian: `[[links]]` with their aliases and headings, embeds, and markdown links.
-- Two notes with the same title are told apart: "Rain", then "Rain (1)", "Rain (2)".
+- Every link to the note follows it, as in Obsidian. That covers `[[links]]` with their aliases and headings, embeds, and markdown links.
+- Two notes with the same title are told apart as "Rain", then "Rain (1)", "Rain (2)".
 - A name you choose yourself, different from the heading (e.g., in Obsidian) is yours. Mandala never changes it. To hand the name back, make it match the heading again.
 - A note made in Mandala gets a heading for its title. A note from elsewhere with no heading shows its file name as its title. Change it, and the file is renamed, links and all. Mandala does not add a heading to it.
 
@@ -109,7 +109,7 @@ A held **Let go** (or ⌥⌘⌫, held) crumbles the open note's page into sand t
 
 - the message that follows a let go, or the one on opening, with **Restore**,
 - **search** (⌘P), where settled notes show faintly with **Restore**,
-- the **dust** past the mandala's rim (⌘M): touch it, then hold Restore.
+- the **dust** past the mandala's rim (⌘M), where you touch it, then hold Restore.
 
 A swept note settles in the same way. Restored sand starts its lifespan again. After a day only the title and dates remain, in `.mandala/swept.log`.
 
@@ -119,7 +119,7 @@ There is no Mandala phone app, and nothing is swept while Mandala is closed. How
 
 We recommend the Obsidian app on the phone, with the sync service that you prefer. Mandala's folders are plain Obsidian folders, so the phone needs no plugin:
 
-- A new note goes where Obsidian's "Default location for new notes" says. Mandala leaves that setting to you: pick a sand folder there, or move notes yourself.
+- A new note goes where Obsidian's "Default location for new notes" says. Mandala leaves that setting to you. Pick a sand folder there, or move notes yourself.
 - A note outside `sand/` and `stone/` is never swept, until you move it into sand.
 - Moving a note between sand folders changes its lifespan.
 - Moving a note into `stone/` keeps it.
@@ -131,4 +131,4 @@ Keep the vault's files on the computer. Some sync services save space by keeping
 
 Plugins, Canvas, the Properties editor, Bases or Dataview queries. Open the vault in Obsidian for those. Mandala ignores frontmatter it finds and never writes any.
 
-There is no light theme. Mandala is dark on purpose: it is calm, easy on the eyes over a long sitting, and lets the words glow.
+There is no light theme. Mandala is dark on purpose. It is calm, easy on the eyes over a long sitting, and lets the words glow.

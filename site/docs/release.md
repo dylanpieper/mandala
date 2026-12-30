@@ -17,7 +17,7 @@ The logo and the app icon come from one script, so they always match.
 4. Move the `android/` and `ios/` folders that it makes to the Trash.
    Mandala is a desktop app.
 5. Make the README's moving logo: `node scripts/logo.mjs --gif`.
-   - It writes `docs/logo.gif`: an 8-second loop at 15 frames a second, 320 px, on the icon's dark tile.
+   - It writes `docs/logo.gif`, an 8-second loop at 15 frames a second, 320 px, on the icon's dark tile.
    - It needs macOS, because `sips` draws the frames.
    - It needs ffmpeg (tested with 8.0.1) to join the frames.
 
