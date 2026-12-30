@@ -53,9 +53,10 @@ Where two things are compared (arranging, combining), stone sits left, sand righ
   - Created and Updated show under the head. Inside each folder, the newest note comes first.
   - Folders, at the end of that row, keeps the folders by default. Turned off, every note is in one list by date.
   - The day sits beside each note as "2026-10-01". The hover adds the time: "2026-10-01 09:05".
-  - While it is on, a drag only moves a note to another folder or combines it. With the folders hidden, a drag only combines.
+  - While it is on, a drag only moves a note to another folder or combines it. With the folders hidden, a drag only combines. Folders keep their name order and do not drag.
   - The hand order comes back when the view is off. The view and the Folders choice are kept in localStorage.
-- The sand rail's head: the hourglass (`Hourglass.svelte`), the drifting count, and the rail's name.
+- Each rail's count shows only while its name is hovered. It takes the place of the rail's mark, the stone or the grains, in the type and color of the name.
+- The sand rail's head: the hourglass (`Hourglass.svelte`) and the rail's name with its grains.
   - A click turns the hourglass. A faint pause button after the minutes pauses it, and the bells wait.
   - A hold opens its settings: work and rest minutes, volume, and Test.
   - ⌘T turns it even when the rail is hidden or faded.

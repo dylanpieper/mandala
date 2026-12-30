@@ -72,11 +72,10 @@
     <!-- The hourglass keeps time beside the sand: ⌘T turns it even when the rail is hidden. -->
     <div class="lead">
       <Hourglass />
-      <span class="mono count">{sand.length} drifting</span>
     </div>
     <div class="name">
       <h2>Sand</h2>
-      <span class="grains" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="mark"><span class="grains" aria-hidden="true"><i></i><i></i><i></i></span><span class="count" aria-label="{sand.length} drifting">{sand.length}</span></span>
     </div>
   </header>
 
@@ -168,9 +167,34 @@
   .grains i:nth-child(3) {
     opacity: 0.3;
   }
+  /* The count takes the mark's place while the name is hovered, centred on it. */
+  .mark {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .mark > :first-child,
   .count {
+    transition: opacity var(--quick) var(--ease);
+  }
+  .count {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
     font-size: 12px;
-    color: var(--dust);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--sand);
+    text-box: trim-both cap alphabetic;
+  }
+  .name:hover .mark > :first-child {
+    opacity: 0;
+  }
+  .name:hover .count {
+    opacity: 1;
   }
   .rail {
     transition: background var(--quick) var(--ease);

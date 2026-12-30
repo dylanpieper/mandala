@@ -206,9 +206,11 @@
 
 <nav class="rail" bind:this={rail} aria-label="Stone, kept notes" use:droppable={{ accepts: (item) => item.kind === 'sand', drop: (item) => onKeepInto(item.rel, '') }}>
   <header>
-    <div class="name"><span class="stone-mark"><Icon name="stone" size={15} /></span><h2>Stone</h2></div>
+    <div class="name">
+      <span class="mark"><span class="stone-mark"><Icon name="stone" size={15} /></span><span class="count" aria-label="{notes.length} kept">{notes.length}</span></span>
+      <h2>Stone</h2>
+    </div>
     <div class="end">
-      <span class="mono count">{notes.length} kept</span>
       <button class="all" aria-label="New folder" title="New folder" onmousedown={(e) => e.preventDefault()} onclick={startNaming}><Icon name="plus" size={15} /></button>
       <button class="all" class:on={dates !== 'off'} aria-label="Sort by date" aria-pressed={dates !== 'off'} title={dates === 'off' ? 'Sort by date' : 'Back to your order'} onclick={() => (dates = dates === 'off' ? 'created' : 'off')}><Icon name="calendar" size={15} /></button>
       {#if named.length}
@@ -323,9 +325,34 @@
     /* Trimmed to the capitals, so the stone beside it centres on the letters. */
     text-box: trim-both cap alphabetic;
   }
+  /* The count takes the mark's place while the name is hovered, centred on it. */
+  .mark {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .mark > :first-child,
   .count {
+    transition: opacity var(--quick) var(--ease);
+  }
+  .count {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
     font-size: 12px;
-    color: var(--dust);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--stone);
+    text-box: trim-both cap alphabetic;
+  }
+  .name:hover .mark > :first-child {
+    opacity: 0;
+  }
+  .name:hover .count {
+    opacity: 1;
   }
   .groups {
     display: flex;
@@ -336,9 +363,6 @@
     display: flex;
     align-items: center;
     gap: 2px;
-  }
-  .end .count {
-    margin-right: 6px;
   }
   .all {
     width: 22px;
