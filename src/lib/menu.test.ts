@@ -18,6 +18,8 @@ describe('MENU', () => {
     const none = { open: false, sand: false, stone: false };
     expect(menuEnabled('find', none)).toBe(false);
     expect(menuEnabled('bold', none)).toBe(false);
+    expect(menuEnabled('underline', none)).toBe(false);
+    expect(menuEnabled('underline', { open: true, sand: false, stone: false })).toBe(true);
     expect(menuEnabled('source', none)).toBe(false);
     expect(menuEnabled('new', none)).toBe(true);
     expect(menuEnabled('mandala', none)).toBe(true);

@@ -35,6 +35,7 @@ export const theme = EditorView.theme(
     '.cm-strong': { fontWeight: '600' },
     '.cm-em': { fontStyle: 'italic' },
     '.cm-strike, .cm-done': { textDecoration: 'line-through', color: 'var(--dust)' },
+    '.cm-underline': { textDecoration: 'underline', textUnderlineOffset: '3px' },
     '.cm-inline-code': { fontFamily: 'var(--mono)', fontSize: '0.82em', background: 'var(--raised)', borderRadius: '4px', padding: '1px 4px' },
     '.cm-link, .cm-wikilink': { color: 'var(--sand)', textDecoration: 'underline dotted', textUnderlineOffset: '4px', cursor: 'pointer' },
     '.cm-quote': { borderLeft: '1px solid var(--line-strong)', paddingLeft: '20px !important', color: 'var(--parchment)', fontStyle: 'italic' },
