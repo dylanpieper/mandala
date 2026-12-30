@@ -166,7 +166,7 @@ The rails get no sand when a note crumbles. In the app's WebKit, a row in a scro
 | `--sand` | `#d9ae6c` | sand, links, the caret |
 | `--stone` | `#a9bcc6` | stone, keeping |
 | `--vermilion` | `#d9653f` | sand leaving soon (under a quarter of the shared scale, about four hours); errors |
-| `--life-breath`, `--life-sun`, `--life-moon` | `#8db4e8`, `#ebc65a`, `#c9c4bb` | lifespan icons only |
+| `--life-breath`, `--life-sun`, `--life-moon` | `#d6e4ec`, `#ebc65a`, `#c9c4bb` | lifespan icons only |
 | `--lapis`, `--jade` | `#5b82cf`, `#5aae88` | grains in the mandala view only |
 
 - No new color without a reason written here. No text below `--dust`.
