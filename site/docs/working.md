@@ -10,7 +10,7 @@ How Mandala is built, the rules that hold everywhere, and how to run and check i
 - It works directly on a vault folder of plain markdown (e.g., an Obsidian vault).
 - Notes come in from elsewhere: Obsidian on a phone, another editor, any sync tool. There is no Mandala phone app and no server.
 
-Every new note is **sand** with a lifespan: a draft. A note becomes **stone** only when someone deliberately keeps it. Mandala only runs when it is open, so opening it is when time catches up: what ran out while it was closed settles, and one message says so.
+Every new note is **sand** with a lifespan, a draft. A note becomes **stone** only when someone deliberately keeps it. Mandala only runs when it is open, so opening it is when time catches up. What ran out while it was closed settles, and one message says so.
 
 Stack: a Rust core (`crates/mandala-core`), a Tauri 2 shell (`src-tauri`), and a Svelte 5 window with a CodeMirror 6 live-preview editor (`src/`). No AI, no network, no accounts. The website (`site/`) is Astro 7.4 and holds these docs.
 
@@ -20,7 +20,7 @@ Stack: a Rust core (`crates/mandala-core`), a Tauri 2 shell (`src-tauri`), and a
 
 - `stone/` is kept. `sand/breath/`, `sand/sun/` and `sand/moon/quarter|half|full/` are lifespans.
   - Moving a file between them, in Mandala or in Obsidian on the phone, changes its lifespan.
-  - Nothing is written into notes: no frontmatter, ever.
+  - Nothing is written into notes, not even frontmatter.
 - Times live in `.mandala/life.json`, inside the vault. Obsidian hides it, and it syncs with the vault.
 - What must not sync (the last version of each note seen) lives in the state folder, outside the vault (Application Support on macOS).
 - `mandala-core` decides everything about notes, with a test for each rule. `src-tauri` only forwards commands. Svelte only shows and asks.
@@ -45,7 +45,7 @@ Each one exists because breaking it loses a note or confuses the person.
   - Sand that ran out while Mandala was closed settles at the next arrival, once sync is done. One message names what left, with Restore.
   - Breaths settle at the close. The next arrival names them in the same message.
 - **Never sweep from a stale view.** Arrival and `sweep_ran_out` both wait until `pending_downloads()` is 0. So a note edited on the phone is never swept for an old timestamp.
-- **Nothing is deleted outright.** A swept note and a note let go both `settle`: the note leaves the vault at once and rests in `.mandala/settling/` for 24 hours.
+- **Nothing is deleted outright.** A swept note and a note let go both `settle`. The note leaves the vault at once and rests in `.mandala/settling/` for 24 hours.
   - Only `purge` removes, and only after a day.
   - There is no trash view. Settled notes are found by search, the undo message, or the dust in the mandala view.
 - **Every write goes through `fsx::write_atomic`** (temp file, then rename). Sync tools and Obsidian must never see half a note.

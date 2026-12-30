@@ -115,7 +115,7 @@ Each stone and `Elsewhere` note in the overview (`Note`) has `created` and `upda
 
 ## Arranging an existing vault
 
-`arrange_plan` lists the top-level entries to move under `stone/`: everything except dot folders, `stone`, `sand`, and attachment folders named in `arrange::LEFT_IN_PLACE`. `arrange`:
+`arrange_plan` lists the top-level entries to move under `stone/`, which is everything except dot folders, `stone`, `sand`, and attachment folders named in `arrange::LEFT_IN_PLACE`. `arrange`:
 
 1. optionally copies the whole vault to a snapshot outside it,
 2. makes the sand folders and `.mandala/`,
@@ -134,7 +134,7 @@ Markdown links written as relative paths (`[x](Folder/Note.md)`) are not rewritt
 
 ## Carvings (`carve.rs`)
 
-Why a stone note is kept. Never in the note: in `.mandala/carved.json`, path to `{ text, at, ino }`.
+Why a stone note is kept. It is never in the note but in `.mandala/carved.json`, path to `{ text, at, ino }`.
 
 - `keep` writes one when a reason is given.
 - `carve(rel, text)` sets, changes or (with empty text) removes one, for stone notes only.
@@ -154,7 +154,7 @@ A note's file name follows its first heading, while the two agree.
 - `heading_of` takes the first `# ` line with its markdown marks out.
   `stem_for_heading` makes it a file name, without `[ ] # ^ |` and the characters `file_stem_for` drops.
   A ` (n)` at the end of a name still counts as matching.
-- The new name is unique in the whole vault, not only the folder, because Obsidian finds `[[Name]]` anywhere: `Name`, then `Name (1)`, `Name (2)`.
+- The new name is unique in the whole vault, not only the folder, because Obsidian finds `[[Name]]` anywhere, as `Name`, then `Name (1)`, `Name (2)`.
   A change of case only goes through a passing name, for disks that ignore case.
 - `rename_note` writes `renaming.json` in the state folder first. Then it:
   - renames in the same folder (the inode stays, so the clock follows),
