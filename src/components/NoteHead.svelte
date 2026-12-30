@@ -25,6 +25,7 @@
 
   // The table button's grid card is open.
   let tabling = $state(false);
+  let tableButton = $state<HTMLButtonElement>();
 </script>
 
 <div class="head">
@@ -54,8 +55,8 @@
   {/if}
   <div class="do">
     <span class="anchor">
-      <button class="tool" class:open={tabling} aria-label="Insert a table" aria-expanded={tabling} title="Table" onclick={() => (tabling = !tabling)}><Icon name="table" /></button>
-      {#if tabling}<TablePicker onPick={(c, r) => ((tabling = false), onTable(c, r))} onClose={() => (tabling = false)} />{/if}
+      <button class="tool" bind:this={tableButton} class:open={tabling} aria-label="Insert a table" aria-expanded={tabling} title="Table" onclick={() => (tabling = !tabling)}><Icon name="table" /></button>
+      {#if tabling && tableButton}<TablePicker anchor={tableButton} onPick={(c, r) => ((tabling = false), onTable(c, r))} onClose={() => (tabling = false)} />{/if}
     </span>
     <button class="tool" aria-label="Draw ({key('D')})" title="Draw {key('D')}" onclick={onDraw}><Icon name="draw" /></button>
     <button class="pill" aria-label="Hold to let go" use:hold={{ done: onLetGo }}><Icon name="wind" />Let go</button>

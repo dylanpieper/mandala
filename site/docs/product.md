@@ -86,7 +86,7 @@ Mandala tries again the next time you finish the title or leave the note.
 - The reason shows as a **carving** above the stone note. Click it to change it. A stone note with no reason (arranged, or kept on the phone) shows a faint chisel; click to carve one.
 - In Mandala: hold **Set in stone** to open the dialog. Hold the ring (or ⌘↵) for three seconds: the note's rune, made from the reason, glows in and brightens, then is painted on. Let go early and the glow fades back.
 - On the phone: move the note into `stone/` in Obsidian. It is kept, with no reason. Its faint chisel waits for a reason, whenever you like.
-- Stone can return to sand: drag it onto the sand rail and choose a lifespan. Its clock starts then.
+- To return stone to sand, drag it onto the sand rail or hold Return to sand in the menu (⌘↵), then choose a lifespan. Its clock starts then.
 
 ## Letting go and restoring
 

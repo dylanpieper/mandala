@@ -26,7 +26,7 @@
   import Combine from '../components/Combine.svelte';
   import LifePicker from '../components/LifePicker.svelte';
   import { isMac, modHeld } from '../lib/keys';
-  import { menuEnabled, type MenuAction } from '../lib/menu';
+  import { menuEnabled, type MenuAction, type MenuNote } from '../lib/menu';
   import { zoomBy } from '../lib/zoom';
   import { freshTitle, leavingSoon } from '../lib/time';
   import { crumble, type Tone } from '../lib/crumble';
@@ -108,6 +108,7 @@
   let swept = $state<string[]>([]);
 
   const sandNote = $derived<SandItem | undefined>(overview.sand.find((s) => s.rel === selected));
+  const stoneNote = $derived(overview.stone.find((s) => s.rel === selected));
   const sandfall = $derived(!!selected && !!sandNote && leavingSoon(sandNote.dissolves, now) && !swept.includes(selected));
   const folders = $derived(['', ...overview.folders]);
   // Every note's title, for `[[` autocomplete; the open note is left out.
@@ -281,7 +282,8 @@
   }
 
   // The lifespan card: for new sand (⌘N, or New note on an empty page), or for
-  // a stone note dropped on the sand rail. Nothing is chosen for the person.
+  // stone returned to sand (dropped on the sand rail, or Return to sand in the
+  // menu, ⌘↵). Nothing is chosen for the person.
   let choosing = $state<{ kind: 'new' } | { kind: 'return'; rel: string } | null>(null);
   function chose(life: Life) {
     const c = choosing;
@@ -544,7 +546,11 @@
       else finding = { start: editor?.selection() ?? '' };
     },
     draw: () => (drawing = { name: null }),
-    keep: () => (keeping = true),
+    // Sand is set in stone; stone returns to sand, through the lifespan card.
+    keep: () => {
+      if (sandNote) keeping = true;
+      else if (stoneNote) choosing = { kind: 'return', rel: stoneNote.rel };
+    },
     letGo: remove,
     bold: () => editor?.format('bold'),
     italic: () => editor?.format('italic'),
@@ -564,7 +570,8 @@
     zoomOut: () => zoomBy(-1),
     vault: changeVault,
   };
-  const enabled = (action: MenuAction) => menuEnabled(action, { open: !!selected, sand: !!sandNote && !keeping });
+  const menuNote = $derived<MenuNote>({ open: !!selected, sand: !!sandNote && !keeping, stone: !!stoneNote && !keeping });
+  const enabled = (action: MenuAction) => menuEnabled(action, menuNote);
   function act(action: MenuAction) {
     if (enabled(action)) actions[action]();
   }
@@ -622,7 +629,7 @@
       : e.key === '\\' ? 'focus'
       : e.key === 'o' ? 'vault'
       : e.key === 'n' ? 'new'
-      : e.key === 'Enter' && sandNote && !keeping ? 'keep'
+      : e.key === 'Enter' && (sandNote || stoneNote) && !keeping ? 'keep'
       : null;
     if (e.key === 'g' && finding) {
       e.preventDefault();
@@ -676,7 +683,7 @@
 
 <div class="window" class:ready>
   <div class="chrome bar-wrap" class:faded={faded('bar')} onpointerenter={() => wake('bar')} role="presentation">
-    <TitleBar {vaultName} {vaultRoot} {crumbs} {viewing} onChangeVault={changeVault} onToggleMandala={toggleMandala} onSearch={() => (searching = true)} run={act} {enabled} />
+    <TitleBar {vaultName} {vaultRoot} {crumbs} {viewing} onChangeVault={changeVault} onToggleMandala={toggleMandala} onSearch={() => (searching = true)} run={act} note={menuNote} />
   </div>
 
   <div class="body">

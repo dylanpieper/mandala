@@ -28,6 +28,9 @@ export interface EditorHandle {
   destroy(): void;
 }
 
+/** CodeMirror's own keys, less the ones the window owns: ⌘[ ⌘] the rails, ⌘I italic, ⌘/ source view, ⌘↵ keep or return. */
+export const baseKeys = [...defaultKeymap.filter((k) => !['Mod-[', 'Mod-]', 'Mod-i', 'Mod-/', 'Mod-Enter'].includes(k.key ?? '')), ...historyKeymap, indentWithTab];
+
 export function createEditor(
   parent: HTMLElement,
   options: { key: string; text: string; noteTitles: () => string[]; onExitTop: () => void; onChange: (text: string) => void; onFollowLink: (target: string) => void; onOpenDrawing: (name: string) => void; onRemovePicture: (name: string) => void },
@@ -60,7 +63,7 @@ export function createEditor(
     keymap.of(formatKeys),
     // On a list item, Tab and Shift+Tab move it a level; elsewhere they indent as before.
     keymap.of(listKeys),
-    keymap.of([...defaultKeymap.filter((k) => !['Mod-[', 'Mod-]', 'Mod-i', 'Mod-/'].includes(k.key ?? '')), ...historyKeymap, indentWithTab]),
+    keymap.of(baseKeys),
     // Fenced code is highlighted by its language, each loaded from the bundle when first used.
     markdown({ base: markdownLanguage, codeLanguages: languages }),
     preview.of(live),

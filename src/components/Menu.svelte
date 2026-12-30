@@ -3,10 +3,10 @@
   // click. Nothing else: the controls show what to hold or drag.
   import { fly } from 'svelte/transition';
   import { hold } from '../lib/hold';
-  import { MENU, type MenuAction, type MenuItem } from '../lib/menu';
+  import { MENU, menuEnabled, menuItem, type MenuAction, type MenuItem, type MenuNote } from '../lib/menu';
   import Icon from './Icon.svelte';
 
-  let { run, enabled }: { run: (action: MenuAction) => void; enabled: (action: MenuAction) => boolean } = $props();
+  let { run, note }: { run: (action: MenuAction) => void; note: MenuNote } = $props();
 
   let open = $state(false);
   let root: HTMLDivElement;
@@ -54,11 +54,11 @@
         {#each MENU as { group, items }}
           <div class="group" role="group" aria-label={group}>
             <span class="eyebrow">{group}</span>
-            {#each items as item}
+            {#each items.map((i) => menuItem(i, note)) as item (item.action)}
               {#if item.hold}
-                <button role="menuitem" class="held-item {item.hold}" aria-label="Hold to {item.label.toLowerCase()}" disabled={!enabled(item.action)} use:holdIf={item}>{item.label}<span class="mono key">{item.keys}</span></button>
+                <button role="menuitem" class="held-item {item.hold}" aria-label="Hold to {item.label.toLowerCase()}" disabled={!menuEnabled(item.action, note)} use:holdIf={item}>{item.label}<span class="mono key">{item.keys}</span></button>
               {:else}
-                <button role="menuitem" disabled={!enabled(item.action)} onclick={() => choose(item.action)}>{item.label}<span class="mono key">{item.keys}</span></button>
+                <button role="menuitem" disabled={!menuEnabled(item.action, note)} onclick={() => choose(item.action)}>{item.label}<span class="mono key">{item.keys}</span></button>
               {/if}
             {/each}
           </div>
