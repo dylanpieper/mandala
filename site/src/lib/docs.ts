@@ -22,7 +22,7 @@ export interface Page {
 const PRODUCT = 'site/docs/product.md';
 
 export const PAGES: Page[] = [
-  { slug: 'how-it-works', title: 'How it works', group: 'Using Mandala', source: PRODUCT, sections: ['In short', 'Words', 'Lifespans', 'File names', 'First open', 'Not in Mandala'] },
+  { slug: 'how-it-works', title: 'How it works', group: 'Using Mandala', source: PRODUCT, sections: ['Summary', 'Definitions', 'Lifespans', 'File names', 'Install', 'First open', 'Not in Mandala'] },
   { slug: 'opening-and-closing', title: 'Opening and closing', group: 'Using Mandala', source: PRODUCT, sections: ['Opening and closing'] },
   { slug: 'keeping-and-letting-go', title: 'Keeping and letting go', group: 'Using Mandala', source: PRODUCT, sections: ['Keeping', 'Letting go and restoring'] },
   { slug: 'your-phone', title: 'Your phone', group: 'Using Mandala', source: PRODUCT, sections: ['The phone'] },

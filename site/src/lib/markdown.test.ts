@@ -8,7 +8,7 @@ const page = (slug: string) => PAGES.find((p) => p.slug === slug)!;
 describe('rendering a doc', () => {
   it('how-it-works shows only its sections', async () => {
     const { html } = await renderPage(page('how-it-works'), files);
-    expect(html).toContain('>Words</h2>');
+    expect(html).toContain('>Definitions</h2>');
     expect(html).toContain('>Lifespans</h2>');
     expect(html).not.toContain('>The phone</h2>');
   });

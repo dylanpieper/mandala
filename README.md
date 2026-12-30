@@ -4,18 +4,13 @@
 
 <p align="center"><em>Notes dissolve into sand<br>Unless you set them in stone</em></p>
 
-Mandala is a minimalist markdown notes app built around impermanence. It is Obsidian's file model with one change: every note begins as sand and will dissolve, unless you set it in stone. Think of sand as drafts: Mandala is draft-first, for people who write first, decide later, and dislike clutter. Your notes stay plain files. Edit them anywhere, such as Obsidian on your phone.
-
-No accounts, no subscriptions, no network, no AI.
+Mandala is a minimalist markdown notes app built around impermanence. It uses Obsidian's file model, but every note begins as sand and will dissolve unless you set it in stone. Think of sand as drafts for people who write first and keep only what matters most. Your notes stay plain files. Edit them anywhere, such as Obsidian on your phone.
 
 ## Download
 
-Get the latest version for macOS or Windows from [Releases](https://github.com/dylanpieper/mandala/releases). Neither is signed yet:
+Get the latest version for macOS or Windows from [Releases](https://github.com/dylanpieper/mandala/releases). Mandala is not signed yet, so your system warns you and asks to open it (see [Install](https://dylanpieper.github.io/mandala/docs/how-it-works/#install)).
 
-- **macOS**: at first open, go to System Settings, then Privacy & Security, and choose Open Anyway.
-- **Windows**: if Windows warns you, choose More info, then Run anyway.
-
-At first open, choose your vault and which folders become stone. Mandala takes a snapshot of the vault first.
+At first open, choose your vault and which folders become stone. Mandala takes a snapshot of your entire vault.
 
 ## Build from source
 

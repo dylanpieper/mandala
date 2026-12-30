@@ -7,7 +7,7 @@ How Mandala is built, the rules that hold everywhere, and how to run and check i
 **Mandala** is a desktop app for markdown notes that dissolve unless you keep them.
 
 - It runs on macOS and Windows.
-- It works directly on a vault folder of plain markdown (an Obsidian vault, say).
+- It works directly on a vault folder of plain markdown (e.g., an Obsidian vault).
 - Notes come in from elsewhere: Obsidian on a phone, another editor, any sync tool. There is no Mandala phone app and no server.
 
 Every new note is **sand** with a lifespan: a draft. A note becomes **stone** only when someone deliberately keeps it. Mandala only runs when it is open, so opening it is when time catches up: what ran out while it was closed settles, and one message says so.
