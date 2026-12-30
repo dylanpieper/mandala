@@ -2,7 +2,8 @@
   // A sheet to draw on, over the page. Saved as SVG beside the notes, so
   // Obsidian shows it with no plugin; each stroke is one `<path>`, so a
   // drawing opens again to change. Any pen color and size, a sheet color
-  // (or none), an eraser that lifts whole strokes, ⌘Z to undo. Done saves,
+  // (or none), an eraser that rubs out part of a stroke or lifts it whole,
+  // ⌘Z to undo. Done saves,
   // Esc leaves it as it was.
   import { onDestroy, onMount } from 'svelte';
   import { fade } from 'svelte/transition';
@@ -12,6 +13,7 @@
   import { stampedName } from '../editor/pictures';
   import Icon from './Icon.svelte';
   import { TIPS, brushPath, type Tip } from '../lib/tips';
+  import { cut, linePath, pointsOfLine, readPoints, writePoints, type Point } from '../lib/erase';
 
   let {
     name,
@@ -21,8 +23,9 @@
   }: { name: string | null; onDone: (name: string, isNew: boolean) => void; onCancel: () => void; onDelete: (name: string) => void } = $props();
 
   // A stroke and its tip. A brush stroke's `d` is a filled outline; the rest are lines.
-  type Stroke = { d: string; color: string; width: number; tip: Tip };
-  type Point = { x: number; y: number; pressure: number };
+  // `points` are the hand's, so the eraser's tip can cut it; null for a path
+  // drawn elsewhere, or a brush saved before points were kept: those lift whole.
+  type Stroke = { d: string; color: string; width: number; tip: Tip; points: Point[] | null };
 
   const INKS = [
     { label: 'Bone', color: '#ece6da' },
@@ -49,6 +52,13 @@
   // The sheet's color, saved as a rect behind the strokes; null is clear.
   let ground = $state<string | null>(null);
   let erasing = $state(false);
+  // The eraser's tip rubs out what is under its circle; `whole` lifts each stroke it touches.
+  let whole = $state(false);
+  // Where the eraser's circle is, while the pointer is over the sheet.
+  let ring = $state<[number, number] | null>(null);
+  let erasedFrom: [number, number] | null = null;
+  /** The eraser's radius on the sheet: it follows the pen size. */
+  const reach = () => size * 2 + 4;
   let saving = $state(false);
   let tip = $state<Tip>('pen');
   const TIP_NAMES: { tip: Tip; label: string }[] = [
@@ -62,9 +72,13 @@
   /** The stroke being drawn, as it will be saved. */
   function current(done = false): Stroke | null {
     if (!points) return null;
-    if (tip === 'brush') return { d: brushPath(points, size, done), color: ink, width: size, tip };
-    return { d: pathOf(points.map((p) => [p.x, p.y])), color: ink, width: TIPS[tip].width(size), tip };
+    const pts = [...points];
+    if (tip === 'brush') return { d: brushPath(pts, size, done), color: ink, width: size, tip, points: pts };
+    return { d: linePath(pts), color: ink, width: TIPS[tip].width(size), tip, points: pts };
   }
+
+  /** A piece of a cut stroke, drawn again from its own points. */
+  const piece = (s: Stroke, pts: Point[]): Stroke => ({ ...s, points: pts, d: s.tip === 'brush' ? brushPath(pts, s.width, true) : linePath(pts) });
 
   function measure() {
     const r = (host.parentElement ?? host).getBoundingClientRect();
@@ -76,20 +90,6 @@
     canvas.width = Math.round(sheet.w * scale * dpr);
     canvas.height = Math.round(sheet.h * scale * dpr);
     draw();
-  }
-
-  /** A smooth path through the points: quadratic curves between midpoints. */
-  function pathOf(p: [number, number][]): string {
-    const f = (n: number) => Math.round(n * 10) / 10;
-    if (p.length === 1) return `M${f(p[0][0])} ${f(p[0][1])}l0.1 0`;
-    let d = `M${f(p[0][0])} ${f(p[0][1])}`;
-    for (let i = 1; i < p.length - 1; i++) {
-      const mx = (p[i][0] + p[i + 1][0]) / 2;
-      const my = (p[i][1] + p[i + 1][1]) / 2;
-      d += `Q${f(p[i][0])} ${f(p[i][1])} ${f(mx)} ${f(my)}`;
-    }
-    const last = p[p.length - 1];
-    return `${d}L${f(last[0])} ${f(last[1])}`;
   }
 
   function context() {
@@ -123,6 +123,13 @@
     }
     ctx.globalAlpha = 1;
     ctx.lineCap = 'round';
+    if (erasing && !whole && ring) {
+      ctx.beginPath();
+      ctx.arc(ring[0], ring[1], reach(), 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgb(236 230 218 / 0.6)';
+      ctx.lineWidth = 1 / scale;
+      ctx.stroke();
+    }
   }
 
   const at = (e: PointerEvent): [number, number] => {
@@ -130,28 +137,54 @@
     return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale];
   };
 
-  function eraseAt(e: PointerEvent) {
+  /** Whether the stroke is under the pointer. A brush stroke is a shape: touched inside it, or near its edge. */
+  function touches(e: PointerEvent): (s: Stroke) => boolean {
     const ctx = context();
     const r = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     const x = (e.clientX - r.left) * dpr;
     const y = (e.clientY - r.top) * dpr;
-    // A brush stroke is a shape: it is touched inside it, or near its edge.
-    const touched = (s: Stroke) => {
+    return (s) => {
       const path = new Path2D(s.d);
       ctx.lineWidth = s.tip === 'brush' ? 14 : Math.max(14, s.width);
       return (s.tip === 'brush' && ctx.isPointInPath(path, x, y)) || ctx.isPointInStroke(path, x, y);
     };
-    const kept = strokes.filter((s) => !touched(s));
-    if (kept.length !== strokes.length) {
-      strokes = kept;
-      draw();
+  }
+
+  function eraseAt(e: PointerEvent) {
+    const touched = touches(e);
+    if (whole) {
+      const kept = strokes.filter((s) => !touched(s));
+      if (kept.length !== strokes.length) strokes = kept;
+      return draw();
     }
+    // A quick hand leaves gaps between events, so the circle sweeps from where it last was.
+    const [x, y] = at(e);
+    const [fx, fy] = erasedFrom ?? [x, y];
+    erasedFrom = [x, y];
+    const r = reach();
+    const steps = Math.max(1, Math.ceil(Math.hypot(x - fx, y - fy) / (r / 2)));
+    // Only the points go through the steps; each cut stroke is drawn again once, after.
+    let work = strokes.map((s) => ({ s, pts: s.points, cut: false }));
+    for (let i = 1; i <= steps; i++) {
+      const cx = fx + ((x - fx) * i) / steps;
+      const cy = fy + ((y - fy) * i) / steps;
+      work = work.flatMap((w) => {
+        if (!w.pts) return [w];
+        const pieces = cut(w.pts, cx, cy, r, w.s.tip === 'brush' ? w.s.width * 2.4 : w.s.width);
+        return pieces ? pieces.map((p) => ({ s: w.s, pts: p, cut: true })) : [w];
+      });
+    }
+    // A stroke with no points of its own is lifted whole.
+    const next = work.map((w) => (w.cut ? piece(w.s, w.pts!) : w.s)).filter((s) => s.points || !touched(s));
+    if (next.length !== strokes.length || next.some((s, i) => s !== strokes[i])) strokes = next;
+    draw();
   }
 
   function down(e: PointerEvent) {
     canvas.setPointerCapture(e.pointerId);
     undo.push(strokes);
+    erasedFrom = null;
     if (erasing) return eraseAt(e);
     points = [point(e)];
     draw();
@@ -162,7 +195,8 @@
     return { x, y, pressure: e.pointerType === 'pen' ? e.pressure : 0 };
   }
   function move(e: PointerEvent) {
-    if (!(e.buttons & 1)) return;
+    if (erasing) ring = at(e);
+    if (!(e.buttons & 1)) return erasing && !whole ? draw() : undefined;
     if (erasing) return eraseAt(e);
     if (!points) return;
     const all = e.getCoalescedEvents?.() ?? [e];
@@ -191,7 +225,9 @@
   function svg(): string {
     const esc = (s: string) => s.replace(/[<>&"]/g, '');
     const paths = strokes.map((s) => {
-      if (s.tip === 'brush') return `  <path d="${esc(s.d)}" fill="${esc(s.color)}" stroke="none" data-tip="brush" data-size="${s.width}"/>`;
+      // A brush outline cannot give back its points, so it keeps them for the eraser's tip.
+      const kept = s.points ? ` data-points="${writePoints(s.points)}"` : '';
+      if (s.tip === 'brush') return `  <path d="${esc(s.d)}" fill="${esc(s.color)}" stroke="none" data-tip="brush" data-size="${s.width}"${kept}/>`;
       const look = TIPS[s.tip];
       const alpha = look.opacity < 1 ? ` stroke-opacity="${look.opacity}"` : '';
       return `  <path d="${esc(s.d)}" fill="none" stroke="${esc(s.color)}" stroke-width="${s.width}"${alpha} stroke-linecap="${look.cap}" stroke-linejoin="round" data-tip="${s.tip}"/>`;
@@ -239,8 +275,10 @@
     };
     strokes = [...doc.querySelectorAll('path')].map((p) => {
       const t = tipOf(p);
+      const d = p.getAttribute('d') ?? '';
       return {
-        d: p.getAttribute('d') ?? '',
+        d,
+        points: t === 'brush' ? readPoints(p.getAttribute('data-points')) : pointsOfLine(d),
         color: (t === 'brush' ? p.getAttribute('fill') : p.getAttribute('stroke')) ?? INKS[0].color,
         width: Number(p.getAttribute(t === 'brush' ? 'data-size' : 'stroke-width')) || PEN,
         tip: t,
@@ -265,11 +303,13 @@
   <canvas
     bind:this={canvas}
     class:erasing
+    class:tip={erasing && !whole}
     style="width: {sheet.w * scale}px; height: {sheet.h * scale}px; background: {ground ?? BARE}"
     onpointerdown={down}
     onpointermove={move}
     onpointerup={up}
     onpointercancel={up}
+    onpointerleave={() => ((ring = null), draw())}
     aria-label="Drawing sheet"
   ></canvas>
   <div class="tools" role="toolbar" aria-label="Drawing" bind:this={tools}>
@@ -297,6 +337,9 @@
       <button class="tool small" aria-label="Clear sheet color" title="Clear sheet color" onclick={() => (ground = null)} transition:fade={{ duration: 160 }}><Icon name="close" size={14} /></button>
     {/if}
     <button class="tool" class:on={erasing} aria-label="Eraser" aria-pressed={erasing} title="Eraser" onclick={() => (erasing = !erasing)}><Icon name="eraser" /></button>
+    {#if erasing}
+      <button class="tool small" class:on={whole} aria-label="Whole strokes" aria-pressed={whole} title="Lift whole strokes" onclick={() => (whole = !whole)} transition:fade={{ duration: 160 }}><Icon name="stroke" size={14} /></button>
+    {/if}
     <span class="gap"></span>
     {#if name}
       <!-- A saved drawing is let go like a note: held, and it rests for a day. -->
@@ -327,6 +370,10 @@
     box-shadow: 0 18px 48px rgb(0 0 0 / 0.45);
     cursor: crosshair;
     touch-action: none;
+  }
+  /* The eraser tip draws its own circle. */
+  canvas.erasing.tip {
+    cursor: none;
   }
   canvas.erasing {
     cursor: cell;
@@ -394,6 +441,11 @@
   .ground input {
     position: absolute;
     inset: 0;
+    /* A color input keeps its own size (about 50 by 27): held to its swatch, it covers no tool beside it. */
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
     opacity: 0;
     cursor: pointer;
   }

@@ -90,7 +90,7 @@ Sheets and cards lie over the page on a dimmed, blurred ground. The page stays a
   - The reason field, whose placeholder asks "Why keep this one?". A reason is optional.
   - The ring, held for three seconds; then "Stay sand" to leave.
 - **The drawing sheet** (`Draw.svelte`).
-  - Four tips (pen, brush, highlighter, pencil), four inks and any other color, the size, the sheet color, the eraser.
+  - Four tips (pen, brush, highlighter, pencil), four inks and any other color, the size, the sheet color, the eraser and, while it is on, its "Whole strokes" toggle.
   - On a saved drawing, a held "Let go"; then Cancel and Done.
   - The tools wrap onto a second line in a narrow page, and the sheet shrinks to leave them room.
 - **The combine sheet** (`Combine.svelte`): the two notes, named with a stone and a sand dot; three ways to put them together (Woven, First, Last); and the combined page, each note's lines marked faintly in its dot's color. See `site/docs/combine.md`.
